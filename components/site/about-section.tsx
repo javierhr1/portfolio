@@ -26,6 +26,12 @@ export function AboutSection() {
               ['location', profile.location],
               ['distro', profile.distro],
               ['status', profile.uptime],
+              [
+                'langs',
+                profile.languages
+                  .map((l) => `${l.name} (${l.level})`)
+                  .join(', '),
+              ],
             ].map(([k, v]) => (
               <li key={k} className="flex items-center gap-3">
                 <span className="w-20 shrink-0 text-chart-3">{k}</span>

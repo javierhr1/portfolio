@@ -16,6 +16,26 @@ export const metadata: Metadata = {
   title: 'javierh3r@dev ~ portfolio',
   description:
     'Portafolio interactivo de Javier Hernández — Full-Stack Developer.',
+  metadataBase: new URL('https://javierh3r.dev'),
+  openGraph: {
+    title: 'Javier Hernández — Full-Stack Developer',
+    description:
+      'Desarrollador Full Stack especializado en desarrollo web y móvil, APIs REST y arquitecturas escalables.',
+    url: 'https://javierh3r.dev',
+    siteName: 'javierh3r@dev ~ portfolio',
+    locale: 'es_PA',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Javier Hernández — Full-Stack Developer',
+    description:
+      'Desarrollador Full Stack especializado en desarrollo web y móvil, APIs REST y arquitecturas escalables.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   icons: {
     icon: [
       {

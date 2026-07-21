@@ -46,6 +46,14 @@ export function Hero() {
           ver proyectos
         </a>
         <a
+          href="/cv.pdf"
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-full border border-border bg-secondary/50 px-6 py-3 font-mono text-sm text-foreground transition-colors hover:bg-secondary"
+        >
+          descargar CV
+        </a>
+        <a
           href="#terminal"
           className="rounded-full border border-border bg-secondary/50 px-6 py-3 font-mono text-sm text-foreground transition-colors hover:bg-secondary"
         >

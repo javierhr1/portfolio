@@ -5,7 +5,7 @@ import { WindowCard } from './window-card'
 export function SkillsSection() {
   return (
     <section id="skills" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20">
-      <SectionHeading index="02." title="skills" path="~/.config/stack" />
+      <SectionHeading index="03." title="skills" path="~/.config/stack" />
 
       <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-muted-foreground">
         <span className="flex items-center gap-2">

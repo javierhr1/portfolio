@@ -6,6 +6,8 @@ import {
   projects,
   skills,
   experience,
+  education,
+  certifications,
   contacts,
 } from '@/lib/portfolio-data'
 import { SectionHeading } from './section-heading'
@@ -28,6 +30,8 @@ const sectionIds: Record<string, string> = {
   proyectos: 'projects',
   experience: 'experience',
   experiencia: 'experience',
+  education: 'education',
+  educacion: 'education',
   contact: 'contact',
   contacto: 'contact',
   home: 'home',
@@ -83,7 +87,9 @@ export function TerminalSection() {
           '  projects        listar proyectos',
           '  skills          stack técnico',
           '  experience      experiencia laboral',
+          '  education       formación académica',
           '  contact         redes y contacto',
+          '  cv              descargar CV',
           '  goto <sección>  scroll a una sección (about, skills, projects...)',
           '  date            fecha y hora',
           '  echo <texto>    imprimir texto',
@@ -91,7 +97,11 @@ export function TerminalSection() {
         ])
         break
       case 'whoami':
-        print([`${profile.name} — ${profile.role}`, profile.tagline])
+        print([
+          `${profile.name} — ${profile.role}`,
+          profile.tagline,
+          `Idiomas: ${profile.languages.map((l) => `${l.name} (${l.level})`).join(', ')}`,
+        ])
         break
       case 'neofetch':
         print([
@@ -103,6 +113,7 @@ export function TerminalSection() {
           `Shell   : ${profile.shell}`,
           `Role    : ${profile.role}`,
           `Location: ${profile.location}`,
+          `Idiomas : ${profile.languages.map((l) => `${l.name} (${l.level})`).join(', ')}`,
         ])
         break
       case 'projects':
@@ -130,11 +141,30 @@ export function TerminalSection() {
           ),
         ])
         break
+      case 'education':
+        print([
+          'Formación:',
+          ...education.map(
+            (e) => `  • ${e.degree} — ${e.institution} (${e.period})`,
+          ),
+          '',
+          'Certificaciones:',
+          ...certifications.map(
+            (c) => `  ${c.status === 'in-progress' ? '◐' : '●'} ${c.name}`,
+          ),
+        ])
+        break
+      case 'cv':
+        print(['Descargando CV...', 'Abrir: /cv.pdf'])
+        window.open('/cv.pdf', '_blank')
+        break
       case 'contact':
       case 'social':
         print([
           'Contacto:',
           ...contacts.map((c) => `  ${c.command.padEnd(9)} ${c.value}`),
+          '',
+          '  cv        descargar CV (escribe "cv")',
         ])
         break
       case 'goto':
@@ -153,7 +183,9 @@ export function TerminalSection() {
         break
       }
       case 'ls':
-        print(['about  skills  projects  experience  contact  README.md'])
+        print([
+          'about  skills  projects  experience  education  contact  README.md',
+        ])
         break
       case 'date':
         print([new Date().toString()])

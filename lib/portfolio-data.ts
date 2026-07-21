@@ -16,6 +16,10 @@ export const profile = {
     'Apasionado por construir software mantenible, de alto rendimiento',
     'y orientado a resultados.',
   ],
+  languages: [
+    { name: 'Español', level: 'Nativo' },
+    { name: 'Inglés', level: 'Intermedio' },
+  ],
 }
 
 export type Project = {
@@ -36,6 +40,10 @@ export const projects: Project[] = [
     stack: ['Fastify', 'Node.js', 'MongoDB', 'Docker', 'Stripe', 'Next.js'],
     status: 'deployed',
     repo: 'github.com/javierh3r/versal',
+    stats: [
+      { label: 'Usuarios', value: '50+' },
+      { label: 'Historias', value: '120+' },
+    ],
   },
   {
     name: 'Sistema de Gestión de Inventarios',
@@ -44,6 +52,10 @@ export const projects: Project[] = [
     stack: ['Java', 'Spring Boot', 'JPA', 'MySQL', 'REST API', 'Tailwind CSS'],
     status: 'deployed',
     repo: 'github.com/javierh3r/inventory-system',
+    stats: [
+      { label: 'Endpoints', value: '35+' },
+      { label: 'Entidades', value: '12' },
+    ],
   },
 ]
 
@@ -135,6 +147,37 @@ export const experience: Job[] = [
       'Implementación de arquitectura MVVM con Hilt, Coroutines y SharedFlow para manejo robusto de sesiones y lógica desacoplada.',
     ],
   },
+]
+
+export type Education = {
+  degree: string
+  institution: string
+  period: string
+  details?: string[]
+}
+
+export const education: Education[] = [
+  {
+    degree: 'Licenciatura en Desarrollo de Software',
+    institution: 'Universidad Tecnológica de Panamá',
+    period: '2022 — 2025',
+  },
+  {
+    degree: 'Bachiller en Tecnología Informática',
+    institution: 'I.P.T. Jeptha B. Duncan',
+    period: '2019 — 2021',
+  },
+]
+
+export type Certification = {
+  name: string
+  status?: 'completed' | 'in-progress'
+}
+
+export const certifications: Certification[] = [
+  { name: 'AWS Academy Cloud Architecting', status: 'in-progress' },
+  { name: 'AWS Cloud Foundations', status: 'completed' },
+  { name: 'Scrum Fundamentals Certified (SFC)', status: 'completed' },
 ]
 
 export type Contact = {

@@ -20,7 +20,7 @@ export function ProjectsSection() {
       id="projects"
       className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20"
     >
-      <SectionHeading index="03." title="proyectos" path="~/dev/projects" />
+      <SectionHeading index="04." title="proyectos" path="~/dev/projects" />
       <div className="grid gap-6 md:grid-cols-2">
         {projects.map((p) => (
           <WindowCard key={p.name} title={`${p.name} — git`}>

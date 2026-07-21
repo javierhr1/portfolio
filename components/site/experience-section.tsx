@@ -8,7 +8,7 @@ export function ExperienceSection() {
       id="experience"
       className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20"
     >
-      <SectionHeading index="04." title="experiencia" path="~/career.log" />
+      <SectionHeading index="05." title="experiencia" path="~/career.log" />
       <WindowCard title="tail -f career.log" command="git log --oneline career">
         <ol className="relative flex flex-col gap-8 border-l border-border pl-6">
           {experience.map((job) => (
