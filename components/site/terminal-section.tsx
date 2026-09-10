@@ -120,7 +120,7 @@ export function TerminalSection() {
         print([
           'Proyectos:',
           ...projects.map(
-            (p) => `  • ${p.name} [${p.status}] — ${p.stack.join(', ')}`,
+            (p) => `  • ${p.name} [${p.category}] — ${p.stack.join(', ')}`,
           ),
           'Tip: usa "goto projects" para verlos en detalle.',
         ])
@@ -239,7 +239,7 @@ export function TerminalSection() {
       className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20"
     >
       <SectionHeading
-        index="//"
+        index="06."
         title="terminal"
         path="pruébame, escribe help"
       />
@@ -260,6 +260,8 @@ export function TerminalSection() {
         <div
           ref={scrollRef}
           className="thin-scrollbar h-80 overflow-y-auto p-4 font-mono text-[13px] leading-relaxed"
+          role="log"
+          aria-label="Historial de terminal"
         >
           {history.map((line, i) =>
             line.type === 'in' ? (
@@ -289,11 +291,7 @@ export function TerminalSection() {
               <span className="text-chart-2">~</span>
               <span className="text-muted-foreground">$</span>
             </span>
-            <div className="relative flex-1">
-              <span className="whitespace-pre-wrap break-all text-foreground">
-                {input}
-              </span>
-              <span className="terminal-cursor" />
+            <div className="relative min-w-0 flex-1">
               <input
                 ref={inputRef}
                 value={input}
@@ -302,7 +300,7 @@ export function TerminalSection() {
                 spellCheck={false}
                 autoComplete="off"
                 aria-label="Entrada de terminal"
-                className="absolute inset-0 w-full cursor-default bg-transparent text-transparent caret-transparent outline-none"
+                className="w-full bg-transparent text-foreground caret-primary outline-none focus-visible:ring-1 focus-visible:ring-primary"
               />
             </div>
           </div>

@@ -2,8 +2,6 @@ import { profile } from '@/lib/portfolio-data'
 
 const statusChips: [string, string][] = [
   ['', profile.distro],
-  ['wm', profile.wm],
-  ['shell', profile.shell],
   ['geo', profile.location],
 ]
 
@@ -11,7 +9,7 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="relative mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-4 pb-16 pt-28 text-center md:pt-32"
+      className="relative mx-auto flex min-h-[90svh] max-w-4xl flex-col justify-center px-4 pb-16 pt-28 text-center md:pt-32"
     >
       {/* badge de disponibilidad */}
       <div className="mx-auto mb-8 flex items-center gap-2 rounded-full border border-border bg-secondary/50 px-4 py-1.5 font-mono text-xs text-muted-foreground">
@@ -19,7 +17,7 @@ export function Hero() {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
         </span>
-        disponible para nuevos proyectos
+        proyectos y oportunidades profesionales
       </div>
 
       <p className="mb-4 font-mono text-sm text-primary">
@@ -47,8 +45,7 @@ export function Hero() {
         </a>
         <a
           href="/cv.pdf"
-          target="_blank"
-          rel="noreferrer"
+          download="Javier-Hernandez-CV.pdf"
           className="rounded-full border border-border bg-secondary/50 px-6 py-3 font-mono text-sm text-foreground transition-colors hover:bg-secondary"
         >
           descargar CV
@@ -62,7 +59,12 @@ export function Hero() {
       </div>
 
       {/* barra de estado tipo Celestia */}
-      <div className="mx-auto mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-2 font-mono text-xs">
+      <p className="mx-auto mt-8 max-w-xl font-mono text-xs leading-relaxed text-muted-foreground">
+        <span className="text-chart-3">{'// experiencia real'}</span>
+        <br />
+        Portales corporativos · plataformas multimarcas
+      </p>
+      <div className="mx-auto mt-3 flex max-w-2xl flex-wrap items-center justify-center gap-2 font-mono text-xs">
         {statusChips.map(([k, v]) => (
           <span
             key={v}

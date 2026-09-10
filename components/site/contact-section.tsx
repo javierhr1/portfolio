@@ -11,16 +11,13 @@ export function ContactSection() {
         command="./connect.sh"
       >
         <p className="mb-6 text-pretty leading-relaxed text-muted-foreground">
-          {
-            '¿Tienes un proyecto en mente o solo quieres saludar? Estos son mis canales:'
-          }
+          Canales de contacto, CV y perfiles profesionales.
         </p>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <li>
             <a
               href="/cv.pdf"
-              target="_blank"
-              rel="noreferrer"
+              download="Javier-Hernandez-CV.pdf"
               className="group flex items-center gap-3 rounded-lg border border-border bg-secondary/40 px-4 py-3 transition-colors hover:border-primary/50 hover:bg-secondary"
             >
               <span className="font-mono text-sm text-primary">

@@ -5,7 +5,7 @@ import { WindowCard } from './window-card'
 export function AboutSection() {
   return (
     <section id="about" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20">
-      <SectionHeading index="01." title="sobre mí" path="~/about.md" />
+      <SectionHeading index="03." title="sobre mí" path="~/about.md" />
       <div className="grid gap-6 lg:grid-cols-2">
         <WindowCard title="cat about.md" command="cat about.md">
           <div className="flex flex-col gap-3 leading-relaxed text-muted-foreground">

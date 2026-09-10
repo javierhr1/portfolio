@@ -10,14 +10,17 @@ import { ContactSection } from '@/components/site/contact-section'
 
 export default function Page() {
   return (
-    <main className="rice-wallpaper min-h-screen">
+    <main id="main-content" className="rice-wallpaper min-h-screen">
       <div className="rice-grid min-h-screen">
+        <a href="#home" className="skip-link">
+          Saltar al contenido
+        </a>
         <TopBar />
         <Hero />
-        <AboutSection />
-        <SkillsSection />
         <ProjectsSection />
         <ExperienceSection />
+        <AboutSection />
+        <SkillsSection />
         <EducationSection />
         <TerminalSection />
         <ContactSection />

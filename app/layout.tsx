@@ -13,16 +13,16 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'javierh3r@dev ~ portfolio',
+  title: 'Javier Hernández | Desarrollador Full Stack en Panamá',
   description:
-    'Portafolio interactivo de Javier Hernández — Full-Stack Developer.',
+    'Aplicaciones web y móviles, portales corporativos e integración de APIs. Conoce los proyectos y la experiencia de Javier Hernández, desarrollador Full Stack en Panamá.',
   metadataBase: new URL('https://javierh3r.dev'),
   openGraph: {
     title: 'Javier Hernández — Full-Stack Developer',
     description:
       'Desarrollador Full Stack especializado en desarrollo web y móvil, APIs REST y arquitecturas escalables.',
     url: 'https://javierh3r.dev',
-    siteName: 'javierh3r@dev ~ portfolio',
+    siteName: 'Javier Hernández | Full Stack Developer',
     locale: 'es_PA',
     type: 'website',
   },
@@ -36,23 +36,7 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+  icons: { icon: '/icon.svg' },
 }
 
 export const viewport: Viewport = {

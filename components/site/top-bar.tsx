@@ -6,11 +6,12 @@ import { cn } from '@/lib/utils'
 
 const sections = [
   { id: 'home', label: 'inicio' },
-  { id: 'about', label: 'sobre-mi' },
-  { id: 'skills', label: 'skills' },
   { id: 'projects', label: 'proyectos' },
   { id: 'experience', label: 'experiencia' },
+  { id: 'about', label: 'sobre-mi' },
+  { id: 'skills', label: 'skills' },
   { id: 'education', label: 'educación' },
+  { id: 'terminal', label: 'terminal' },
   { id: 'contact', label: 'contacto' },
 ]
 
@@ -20,7 +21,7 @@ export function TopBar() {
 
   useEffect(() => {
     setNow(new Date())
-    const t = setInterval(() => setNow(new Date()), 1000)
+    const t = setInterval(() => setNow(new Date()), 60000)
     return () => clearInterval(t)
   }, [])
 
@@ -41,17 +42,24 @@ export function TopBar() {
   }, [])
 
   const time = now
-    ? now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
+    ? now.toLocaleTimeString('es-PA', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'America/Panama',
+      })
     : '--:--'
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-2 py-2 md:px-4 md:py-3">
-      <nav className="glass-strong mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-border px-3 py-1.5 shadow-lg shadow-black/30 md:px-4 md:py-2">
+      <nav
+        aria-label="Navegación principal"
+        className="glass-strong mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-border px-3 py-1.5 shadow-lg shadow-black/30 md:px-4 md:py-2"
+      >
         <div className="flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-primary font-mono text-sm font-bold text-primary-foreground">
             {'>'}
           </span>
-          <span className="hidden font-mono text-sm text-muted-foreground sm:inline">
+          <span className="hidden whitespace-nowrap font-mono text-sm text-muted-foreground xl:inline">
             {profile.handle}@{profile.host}
           </span>
         </div>
@@ -61,8 +69,9 @@ export function TopBar() {
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
+                aria-current={active === s.id ? 'location' : undefined}
                 className={cn(
-                  'block whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs transition-colors',
+                  'block whitespace-nowrap rounded-full px-3 py-2.5 font-mono text-xs transition-colors',
                   active === s.id
                     ? 'bg-primary/15 text-primary'
                     : 'text-muted-foreground hover:text-foreground',
