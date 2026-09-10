@@ -72,7 +72,7 @@ export function ProjectsSection() {
             <WindowCard
               title={`${project.id} — README.md`}
               command="cat README.md"
-              className="h-full min-h-140 w-full transition-colors hover:border-primary/50"
+              className="h-full w-full transition-colors hover:border-primary/50 lg:min-h-140"
               bodyClassName="flex h-full flex-col py-7 md:py-8"
             >
               <span className="inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-1 text-[10px] text-primary">

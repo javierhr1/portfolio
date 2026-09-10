@@ -82,19 +82,11 @@ export type SkillGroup = {
 
 export const skills: SkillGroup[] = [
   {
-    category: 'Lenguajes',
-    items: [
-      { name: 'Java', core: true },
-      { name: 'Kotlin', core: true },
-      { name: 'JavaScript', core: true },
-      { name: 'TypeScript', core: true },
-      { name: 'SQL', core: true },
-    ],
-  },
-  {
     category: 'Frontend',
     items: [
       { name: 'Vue.js / Nuxt', core: true },
+      { name: 'JavaScript', core: true },
+      { name: 'TypeScript', core: true },
       { name: 'React Native', core: true },
       { name: 'Next.js' },
       { name: 'Tailwind CSS' },
@@ -104,29 +96,30 @@ export const skills: SkillGroup[] = [
     category: 'Backend',
     items: [
       { name: 'Node.js', core: true },
-      { name: 'Fastify' },
-      { name: 'Spring Boot', core: true },
+      { name: 'Fastify', core: true },
+      { name: 'Java' },
+      { name: 'Kotlin' },
       { name: 'REST APIs', core: true },
     ],
   },
   {
     category: 'Bases de Datos',
     items: [
-      { name: 'MySQL' },
+      { name: 'MySQL', core: true },
       { name: 'PostgreSQL' },
       { name: 'SQL Server' },
       { name: 'MongoDB' },
-      { name: 'Supabase' },
+      { name: 'Supabase', core: true },
     ],
   },
   {
     category: 'Herramientas',
     items: [
       { name: 'Git', core: true },
-      { name: 'Docker' },
+      { name: 'Docker', core: true },
       { name: 'Stripe' },
       { name: 'Figma' },
-      { name: 'CI/CD' },
+      { name: 'CI/CD', core: true },
     ],
   },
 ]
