@@ -377,8 +377,8 @@ export const contacts: Contact[] = [
   },
   {
     label: 'GitHub',
-    value: 'github.com/klowsx',
-    href: 'https://github.com/klowsx',
+    value: 'github.com/javierhr1',
+    href: 'https://github.com/javierhr1',
     command: 'git',
   },
   {
