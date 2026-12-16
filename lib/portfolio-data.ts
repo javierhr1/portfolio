@@ -25,6 +25,7 @@ export type ProjectImage = {
   alt: string
   label: string
   caption: string
+  kind?: 'diagram'
 }
 
 export type ProjectTerminalPreview = {
@@ -177,31 +178,61 @@ export const projects: Project[] = [
       'Proyecto personal de desarrollo Full Stack. El caso describe las funcionalidades implementadas; no se dispone aquí de una demo pública.',
   },
   {
-    id: 'inventarios',
-    name: 'Gestión de inventarios',
-    shortName: 'Inventario',
-    category: 'Proyecto personal',
+    id: 'reservecore',
+    name: 'ReserveCore',
+    shortName: 'ReserveCore',
+    category: 'backend / proyecto personal',
     description:
-      'Backend completo para gestión de inventarios con APIs REST, persistencia JPA y arquitectura en capas.',
-    stack: ['Java', 'Spring Boot', 'JPA', 'MySQL', 'REST API', 'Tailwind CSS'],
-    outcome: 'Productos, stock y pedidos conectados.',
-    terminalPreview: {
-      path: '~/inventarios/layers.log',
-      lines: [
-        'api    → Spring Boot REST controllers',
-        'domain → Service layer + JPA entities',
-        'db     → MySQL relational stock & orders',
-      ],
-    },
+      'Motor de reservas para cupos limitados y asientos numerados. Si varias solicitudes van por el último asiento, solo una puede retenerlo.',
+    stack: ['Java', 'Spring Boot', 'PostgreSQL'],
+    outcome: 'Reserva atómica sin sobreventa.',
+    images: [
+      {
+        src: '/projects/reservecore.svg',
+        alt: 'Ejemplo: 100 solicitudes simultáneas compiten por el último asiento. La reserva atómica asigna el asiento a una sola solicitud y las otras 99 se quedan sin cupo.',
+        label: 'Reserva concurrente',
+        caption:
+          'En este ejemplo, una de 100 solicitudes retiene el último asiento y las otras 99 se quedan sin cupo.',
+        kind: 'diagram',
+      },
+    ],
     challenge:
-      'Organizar productos, niveles de stock y pedidos con un backend que separe la lógica de negocio del acceso a datos.',
+      'Impedir que dos solicitudes retengan el mismo asiento o que una reserva de varios ítems quede a medias.',
     contributions: [
-      'Diseño de APIs REST con Spring Boot para operaciones CRUD.',
-      'Modelado de entidades y repositorios con JPA y MySQL.',
-      'Organización en capas de controlador, servicio y repositorio para separar responsabilidades.',
+      'Asignación de cupos y asientos en una transacción de PostgreSQL.',
+      'Retenciones con vencimiento y reintentos idempotentes.',
+      'Pruebas de integración con solicitudes concurrentes por el mismo asiento.',
     ],
     context:
-      'Proyecto personal centrado en backend y persistencia. El caso presenta su estructura técnica; no se dispone aquí de una demo pública.',
+      'Proyecto personal de backend para reservas con inventario finito.',
+  },
+  {
+    id: 'skyrecover',
+    name: 'SkyRecover',
+    shortName: 'SkyRecover',
+    category: 'backend / en desarrollo',
+    description:
+      'Backend que detecta qué pasajeros quedan afectados por una cancelación y busca alternativas según los horarios de conexión y los cupos disponibles.',
+    stack: ['Java', 'Spring Boot', 'PostgreSQL', 'Python', 'Grafos temporales'],
+    outcome: 'Rutas candidatas con conexiones viables y cupos suficientes.',
+    images: [
+      {
+        src: '/projects/skyrecover.svg',
+        alt: 'Ejemplo: se cancela el vuelo directo de Panamá a Miami. La ruta candidata pasa por Bogotá, con tiempo suficiente para la conexión y cupos en ambos tramos.',
+        label: 'Ruta alternativa',
+        caption:
+          'Si se cancela el vuelo directo de Panamá a Miami, una alternativa puede pasar por Bogotá si hay tiempo para conectar y cupos en ambos tramos.',
+        kind: 'diagram',
+      },
+    ],
+    challenge:
+      'Encontrar un itinerario para todo el grupo sin proponer conexiones imposibles ni exceder la capacidad de un tramo.',
+    contributions: [
+      'Núcleo en Java que procesa disrupciones e identifica los itinerarios afectados.',
+      'Generación de rutas con un grafo temporal y asignación inicial de cupos mediante un algoritmo voraz en Python.',
+    ],
+    context:
+      'Proyecto personal en desarrollo sobre una red aérea ficticia centrada en Panamá.',
   },
 ]
 
@@ -226,9 +257,9 @@ export const skills: SkillGroup[] = [
   {
     category: 'Backend',
     items: [
-      { name: 'Node.js', core: true },
+      { name: 'Java', core: true },
       { name: 'Fastify', core: true },
-      { name: 'Java' },
+      { name: 'Node.js' },
       { name: 'Kotlin' },
       { name: 'REST APIs', core: true },
     ],
@@ -346,8 +377,8 @@ export const contacts: Contact[] = [
   },
   {
     label: 'GitHub',
-    value: 'github.com/klowsx',
-    href: 'https://github.com/klowsx',
+    value: 'github.com/javierhr1',
+    href: 'https://github.com/javierhr1',
     command: 'git',
   },
   {
