@@ -15,14 +15,16 @@ import { cn } from '@/lib/utils'
 import { SectionHeading } from './section-heading'
 import { WindowCard } from './window-card'
 
-function formatCategoryBadge(category: string) {
-  if (category === 'Experiencia profesional') {
-    return 'work / experiencia profesional'
-  }
-  if (category === 'Proyecto personal') {
-    return 'personal / proyecto personal'
-  }
-  return category
+// Muestra la autoría, la disciplina y, si corresponde, el estado del proyecto.
+function ProjectByline({ project }: { project: Project }) {
+  return (
+    <p className="mt-1.5 font-mono text-xs leading-relaxed text-muted-foreground">
+      <span className="text-primary">Desarrollo individual</span>
+      {' · '}
+      {project.category}
+      {project.inProgress && ' · En desarrollo'}
+    </p>
+  )
 }
 
 function formatSlideIndex(index: number) {
@@ -179,13 +181,10 @@ export function ProjectsSection() {
                   </div>
                 )}
 
-                <span className="w-fit self-start rounded-md border border-primary/25 bg-primary/10 px-2 py-1 text-[10px] text-primary">
-                  {formatCategoryBadge(project.category)}
-                </span>
-
-                <h3 className="mt-3.5 font-mono text-lg font-bold leading-snug text-foreground">
+                <h3 className="font-mono text-lg font-bold leading-snug text-foreground">
                   {project.name}
                 </h3>
+                <ProjectByline project={project} />
 
                 <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
                   {project.description}
@@ -264,7 +263,7 @@ export function ProjectsSection() {
             <WindowCard
               title={`${selectedProject.id} — CASE-STUDY.md`}
               command="cat CASE-STUDY.md"
-              bodyClassName="relative"
+              bodyClassName="relative [&>p:first-child]:pr-12"
             >
               <button
                 ref={closeButtonRef}
@@ -276,23 +275,13 @@ export function ProjectsSection() {
                 <X size={16} aria-hidden="true" />
               </button>
 
-              <div className="flex flex-wrap items-center gap-2 pr-12">
-                <span className="w-fit rounded-md border border-primary/25 bg-primary/10 px-2 py-1 text-[10px] text-primary">
-                  {formatCategoryBadge(selectedProject.category)}
-                </span>
-                {selectedProject.role && (
-                  <span className="w-fit rounded-md border border-border bg-secondary/70 px-2 py-1 text-[10px] text-muted-foreground">
-                    {selectedProject.role}
-                  </span>
-                )}
-              </div>
-
               <h3
                 id="project-modal-title"
-                className="mt-4 pr-12 text-xl font-bold leading-snug text-foreground"
+                className="pr-12 text-xl font-bold leading-snug text-foreground"
               >
                 {selectedProject.name}
               </h3>
+              <ProjectByline project={selectedProject} />
 
               <p
                 id="project-modal-description"
@@ -300,6 +289,44 @@ export function ProjectsSection() {
               >
                 {selectedProject.description}
               </p>
+
+              <div className="mt-6 space-y-5 text-sm leading-relaxed text-muted-foreground">
+                <div>
+                  <h4 className="mb-2 font-mono text-xs text-chart-3">
+                    # el reto
+                  </h4>
+                  <p>{selectedProject.challenge}</p>
+                </div>
+                <div>
+                  <h4 className="mb-2 font-mono text-xs text-chart-3">
+                    # cómo lo resolví
+                  </h4>
+                  <p>{selectedProject.solution}</p>
+                </div>
+                <div>
+                  <h4 className="mb-2 font-mono text-xs text-chart-3">
+                    {selectedProject.inProgress
+                      ? '# resultado hasta ahora'
+                      : '# resultado'}
+                  </h4>
+                  <p>{selectedProject.result}</p>
+                </div>
+                <div>
+                  <h4 className="mb-2 font-mono text-xs text-chart-3">
+                    # stack tecnológico
+                  </h4>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {selectedProject.stack.map((tech) => (
+                      <li
+                        key={tech}
+                        className="rounded-md bg-secondary px-2 py-1 font-mono text-xs text-foreground"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
 
               {activeImage && (
                 <div className="mt-6">
@@ -396,44 +423,6 @@ export function ProjectsSection() {
                   </div>
                 </div>
               )}
-
-              <div className="mt-7 space-y-6 text-sm leading-relaxed text-muted-foreground">
-                {selectedProject.highlights &&
-                  selectedProject.highlights.length > 0 && (
-                    <div>
-                      <h4 className="mb-2 font-mono text-xs text-chart-3">
-                        # detalles clave
-                      </h4>
-                      <ul className="list-disc space-y-2 pl-5 text-foreground/90 marker:text-primary">
-                        {selectedProject.highlights.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                <div>
-                  <h4 className="mb-2 font-mono text-xs text-chart-3">
-                    # el reto
-                  </h4>
-                  <p>{selectedProject.challenge}</p>
-                </div>
-                <div>
-                  <h4 className="mb-2 font-mono text-xs text-chart-3">
-                    # mi aporte
-                  </h4>
-                  <ul className="list-disc space-y-2 pl-5 marker:text-primary">
-                    {selectedProject.contributions.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="mb-2 font-mono text-xs text-chart-3">
-                    # contexto
-                  </h4>
-                  <p>{selectedProject.context}</p>
-                </div>
-              </div>
             </WindowCard>
           </div>
         </div>

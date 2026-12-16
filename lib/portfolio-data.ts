@@ -38,16 +38,15 @@ export type Project = {
   name: string
   shortName: string
   category: string
-  role?: string
   description: string
   stack: string[]
   outcome: string
-  highlights?: string[]
   images?: ProjectImage[]
   terminalPreview?: ProjectTerminalPreview
   challenge: string
-  contributions: string[]
-  context: string
+  solution: string
+  result: string
+  inProgress?: boolean
 }
 
 export const projects: Project[] = [
@@ -55,8 +54,7 @@ export const projects: Project[] = [
     id: 'tempo',
     name: 'Tempo',
     shortName: 'Tempo',
-    category: 'diseño ui / frontend',
-    role: 'Diseño UI/UX & Frontend',
+    category: 'Diseño UI/UX y Frontend',
     description:
       'Landing de producto para una agenda física de estudio con acabados intercambiables, tema claro/oscuro y visor de páginas impresas.',
     stack: [
@@ -67,13 +65,7 @@ export const projects: Project[] = [
       'Radix UI',
       'Vitest',
     ],
-    outcome:
-      '0.0 px de layout shift en controles dinámicos y visor físico de 5 formatos.',
-    highlights: [
-      'Recortes PNG RGBA alineados al píxel (Pine, Graphite y Chalk) con descontaminación anti-halo en modo oscuro.',
-      'Anchos fijos con 0.0 px de desplazamiento en botones y etiquetas dinámicas, verificado en Chromium.',
-      'Visor editorial de 5 dobles páginas impresas con pestañas laterales, navegación por teclado y prefers-reduced-motion.',
-    ],
+    outcome: 'Cambio de acabado sin que se desplacen los controles.',
     images: [
       {
         src: '/projects/tempo/hero-dark-pine.png',
@@ -105,22 +97,17 @@ export const projects: Project[] = [
       },
     ],
     challenge:
-      'Diseñar y construir una landing de producto físico con dirección de arte editorial —evitando la apariencia genérica de plantilla SaaS— que demuestre criterio visual, microinteracciones fluidas y rigor técnico en móvil y escritorio.',
-    contributions: [
-      'Dirección visual, tokens semánticos en tema claro/oscuro y documentación del sistema de diseño (DESIGN.md).',
-      'Hero flotante en 3 columnas con inclinación 3D, cambio de acabados sin salto visual y anchos bloqueados (0.0 px CLS).',
-      'Visor físico de 5 dobles páginas impresas con pestañas troqueladas, cinta sincronizada y soporte de teclado.',
-      'Pruebas unitarias con Vitest, validación responsive en 5 anchos (375–1920 px) y accesibilidad WCAG 2.2 AA.',
-    ],
-    context:
-      'Proyecto personal de portafolio frontend enfocado en dirección de arte, detalle de UI y calidad de implementación. Presentado con capturas reales del producto final.',
+      '¿Cómo mostrar los acabados y el interior de una agenda física en una página de producto?',
+    solution:
+      'Alineé las imágenes de los tres acabados y fijé el ancho de los controles para que la composición se mantuviera estable al cambiar de opción. Diseñé un visor con pestañas navegables por teclado para explorar las páginas impresas.',
+    result:
+      'En Chromium, los botones y las etiquetas registraron 0 px de desplazamiento al cambiar de acabado. El visor permite recorrer cinco diseños de página y respeta la preferencia de movimiento reducido.',
   },
   {
     id: 'versal',
     name: 'Versal',
     shortName: 'Versal',
-    category: 'full-stack / editorial',
-    role: 'Full-Stack & Diseño UI',
+    category: 'Full-Stack y Diseño UI',
     description:
       'Plataforma para publicar historias y capítulos, guardar favoritos y apoyar a autores con donaciones.',
     stack: [
@@ -132,11 +119,6 @@ export const projects: Project[] = [
       'Tiptap',
     ],
     outcome: 'Publicación y apoyo a autores con Stripe.',
-    highlights: [
-      'Monorepo pnpm con Next.js 16, TanStack Query y API en Fastify sobre PostgreSQL (Supabase) con Prisma.',
-      'Estudio de autor con editor enriquecido Tiptap, publicación por capítulos y gestión de manuscritos.',
-      'Lector personalizable con progreso por capítulo, biblioteca, marcadores y apoyo a autores con Stripe.',
-    ],
     images: [
       {
         src: '/projects/versal/story-detail.png',
@@ -168,22 +150,18 @@ export const projects: Project[] = [
       },
     ],
     challenge:
-      'Reunir la publicación de historias y capítulos con favoritos y donaciones dentro de una plataforma de lectura.',
-    contributions: [
-      'Desarrollo de la gestión de historias, capítulos, usuarios y favoritos.',
-      'Integración de Stripe para comprar monedas virtuales destinadas a donaciones.',
-      'Separación de modelos, servicios, controladores y esquemas, con Docker para facilitar la portabilidad.',
-    ],
-    context:
-      'Proyecto personal de desarrollo Full Stack. El caso describe las funcionalidades implementadas; no se dispone aquí de una demo pública.',
+      '¿Cómo reunir en una plataforma la escritura por capítulos, la lectura a lo largo del tiempo y el apoyo a los autores?',
+    solution:
+      'Integré Tiptap en un estudio privado para que cada autor pueda editar y organizar su manuscrito antes de publicar los capítulos. Guardé el progreso por capítulo para que el lector pueda retomar la historia e integré Stripe para comprar monedas que se pueden donar a los autores.',
+    result:
+      'Cada obra publicada tiene una ficha con sinopsis y capítulos. Desde el lector se puede ajustar la tipografía y guardar marcadores, y la biblioteca muestra el progreso de cada obra.',
   },
   {
     id: 'reservecore',
     name: 'ReserveCore',
     shortName: 'ReserveCore',
-    category: 'backend / proyecto personal',
-    description:
-      'Motor de reservas para cupos limitados y asientos numerados. Si varias solicitudes van por el último asiento, solo una puede retenerlo.',
+    category: 'Backend',
+    description: 'Motor de reservas para cupos limitados y asientos numerados.',
     stack: ['Java', 'Spring Boot', 'PostgreSQL'],
     outcome: 'Reserva atómica sin sobreventa.',
     images: [
@@ -197,22 +175,20 @@ export const projects: Project[] = [
       },
     ],
     challenge:
-      'Impedir que dos solicitudes retengan el mismo asiento o que una reserva de varios ítems quede a medias.',
-    contributions: [
-      'Asignación de cupos y asientos en una transacción de PostgreSQL.',
-      'Retenciones con vencimiento y reintentos idempotentes.',
-      'Pruebas de integración con solicitudes concurrentes por el mismo asiento.',
-    ],
-    context:
-      'Proyecto personal de backend para reservas con inventario finito.',
+      '¿Cómo evitar que dos personas reserven el último asiento al mismo tiempo?',
+    solution:
+      'Diseñé y desarrollé un motor de reservas en Java con Spring Boot. Agrupé la asignación de los asientos en una sola transacción de PostgreSQL para evitar que una reserva de varios tramos quedara a medias.',
+    result:
+      'Si dos personas solicitan el último asiento, solo una puede retenerlo. Si la reserva vence, el asiento vuelve a estar disponible.',
   },
   {
     id: 'skyrecover',
     name: 'SkyRecover',
     shortName: 'SkyRecover',
-    category: 'backend / en desarrollo',
+    category: 'Backend',
+    inProgress: true,
     description:
-      'Backend que detecta qué pasajeros quedan afectados por una cancelación y busca alternativas según los horarios de conexión y los cupos disponibles.',
+      'Motor de búsqueda de rutas alternativas ante cancelaciones en una red aérea ficticia centrada en Panamá.',
     stack: ['Java', 'Spring Boot', 'PostgreSQL', 'Python', 'Grafos temporales'],
     outcome: 'Rutas candidatas con conexiones viables y cupos suficientes.',
     images: [
@@ -226,13 +202,11 @@ export const projects: Project[] = [
       },
     ],
     challenge:
-      'Encontrar un itinerario para todo el grupo sin proponer conexiones imposibles ni exceder la capacidad de un tramo.',
-    contributions: [
-      'Núcleo en Java que procesa disrupciones e identifica los itinerarios afectados.',
-      'Generación de rutas con un grafo temporal y asignación inicial de cupos mediante un algoritmo voraz en Python.',
-    ],
-    context:
-      'Proyecto personal en desarrollo sobre una red aérea ficticia centrada en Panamá.',
+      'Tras una cancelación, ¿cómo encontrar otra ruta en la que pueda viajar todo el grupo?',
+    solution:
+      'Desarrollé en Java el sistema que identifica a los pasajeros afectados. En Python, modelé los vuelos como un grafo temporal para buscar rutas que respeten los tiempos de conexión.',
+    result:
+      'En las simulaciones, el motor descarta las conexiones que el grupo no alcanzaría y comprueba que haya plazas para todos en cada tramo.',
   },
 ]
 
