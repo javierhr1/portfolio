@@ -330,7 +330,7 @@ export type Certification = {
 }
 
 export const certifications: Certification[] = [
-  { name: 'AWS Academy Cloud Architecting', status: 'in-progress' },
+  { name: 'Oracle database SQL', status: 'in-progress' },
   { name: 'AWS Cloud Foundations', status: 'completed' },
   { name: 'Scrum Fundamentals Certified (SFC)', status: 'completed' },
 ]
