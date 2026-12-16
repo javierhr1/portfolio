@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="240" viewBox="0 0 384 240" role="img" aria-labelledby="title desc">
+  <title id="title">ReserveCore: concurrencia por el último asiento</title>
+  <desc id="desc">Ejemplo con 100 solicitudes simultáneas. Una reserva atómica retiene el último asiento y 99 solicitudes se quedan sin cupo. No hay sobreventa.</desc>
+  <defs>
+    <radialGradient id="background" cx="51%" cy="46%" r="67%">
+      <stop stop-color="#193c3b"/>
+      <stop offset="1" stop-color="#101c25"/>
+    </radialGradient>
+    <pattern id="requests" x="25" y="57" width="7.6" height="7.6" patternUnits="userSpaceOnUse">
+      <circle cx="3.8" cy="3.8" r="1.9" fill="#91b8b5"/>
+    </pattern>
+  </defs>
+
+  <path d="M0 0h384v240H0z" fill="url(#background)"/>
+  <path d="M24 43h336M24 197h336" stroke="#496765"/>
+  <text x="24" y="30" fill="#a0eede" font-family="monospace" font-size="16" font-weight="700">Último asiento</text>
+  <text x="360" y="30" fill="#b5cccc" text-anchor="end" font-family="monospace" font-size="15">Ejemplo</text>
+
+  <!-- Diez filas de diez solicitudes convergen en una transacción. -->
+  <rect x="25" y="57" width="76" height="76" fill="url(#requests)"/>
+  <circle cx="97.2" cy="98.8" r="2.9" fill="#97f4d6"/>
+  <g fill="none" stroke="#739e9a" stroke-width="1.5">
+    <path d="M108 65c31 0 22 34 57 34M108 81c30 0 23 18 57 18M108 117c30 0 23-18 57-18M108 133c31 0 22-34 57-34"/>
+  </g>
+  <g fill="none" stroke="#97f4d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M108 99h65M218 99h55m-7-6 7 6-7 6"/>
+    <path d="M182 93v-8a10 10 0 0 1 20 0v8"/>
+    <rect x="175" y="92" width="34" height="28" rx="6" fill="#163030"/>
+    <path d="M192 103v7"/>
+    <rect x="293" y="66" width="46" height="49" rx="11" fill="#163030"/>
+    <path d="M286 93v19a9 9 0 0 0 9 9h42a9 9 0 0 0 9-9V93M294 107h44m-44 14v7m44-7v7"/>
+    <path d="m307 88 6 6 12-13"/>
+  </g>
+
+  <g fill="#e0f1ef" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17">
+    <text x="63" y="159" fill="#97f4d6" font-weight="750">100</text>
+    <text x="63" y="180">solicitudes</text>
+    <text x="192" y="159">Reserva</text>
+    <text x="192" y="180">atómica</text>
+    <text x="316" y="159" fill="#97f4d6" font-weight="750">1 asiento</text>
+    <text x="316" y="180">retenido</text>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="16">
+    <text x="24" y="222" fill="#c7dbda">99 sin cupo</text>
+    <text x="360" y="222" fill="#97f4d6" text-anchor="end" font-weight="700">Sin sobreventa</text>
+  </g>
+</svg>

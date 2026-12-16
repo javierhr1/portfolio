@@ -29,6 +29,7 @@ function formatSlideIndex(index: number) {
   return String(index + 1).padStart(2, '0')
 }
 
+// Muestra las fichas de proyectos y abre sus casos con la imagen correspondiente.
 export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
@@ -98,6 +99,7 @@ export function ProjectsSection() {
         {projects.map((project) => {
           const coverImage = project.images?.[0]
           const imageCount = project.images?.length ?? 0
+          const hasDiagram = coverImage?.kind === 'diagram'
 
           return (
             <article
@@ -115,23 +117,31 @@ export function ProjectsSection() {
                   <button
                     type="button"
                     onClick={(event) => openModal(project, event.currentTarget)}
-                    aria-label={`Ver capturas de ${project.name}`}
+                    aria-label={`Ver ${hasDiagram ? 'diagrama' : 'capturas'} de ${project.name}`}
+                    aria-haspopup="dialog"
                     className="group relative mb-5 block aspect-[16/10] w-full overflow-hidden rounded-lg border border-border/80 bg-background/70 text-left"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={coverImage.src}
                       alt={coverImage.alt}
-                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                      className={cn(
+                        'h-full w-full',
+                        hasDiagram
+                          ? 'object-contain motion-safe:transition-[filter] motion-safe:duration-300 group-hover:brightness-110 group-focus-visible:brightness-110'
+                          : 'object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]',
+                      )}
                     />
-                    <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-md border border-border bg-background/85 px-2 py-1 font-mono text-[11px] text-foreground backdrop-blur-sm">
-                      <Images
-                        size={13}
-                        aria-hidden="true"
-                        className="text-primary"
-                      />
-                      {imageCount} {imageCount === 1 ? 'captura' : 'capturas'}
-                    </span>
+                    {!hasDiagram && (
+                      <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-md border border-border bg-background/85 px-2 py-1 font-mono text-[11px] text-foreground backdrop-blur-sm">
+                        <Images
+                          size={13}
+                          aria-hidden="true"
+                          className="text-primary"
+                        />
+                        {imageCount} {imageCount === 1 ? 'captura' : 'capturas'}
+                      </span>
+                    )}
                   </button>
                 ) : (
                   <div className="relative mb-5 flex aspect-[16/10] w-full flex-col justify-between overflow-hidden rounded-lg border border-border/80 bg-background/55 p-3.5">
@@ -212,9 +222,11 @@ export function ProjectsSection() {
                 >
                   <span>
                     <span aria-hidden="true">&gt; </span>
-                    {imageCount > 0
-                      ? 'ver capturas y caso'
-                      : 'ver caso de proyecto'}
+                    {hasDiagram && 'ver diagrama y caso'}
+                    {!hasDiagram &&
+                      (imageCount > 0
+                        ? 'ver capturas y caso'
+                        : 'ver caso de proyecto')}
                   </span>
                   {imageCount > 0 ? (
                     <ArrowUpRight
@@ -304,7 +316,12 @@ export function ProjectsSection() {
                     <p className="font-mono text-xs leading-relaxed text-muted-foreground">
                       {activeImage.caption}
                     </p>
-                    <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+                    <div
+                      className={cn(
+                        'shrink-0 items-center gap-2 self-end sm:self-auto',
+                        activeImages.length > 1 ? 'flex' : 'hidden',
+                      )}
+                    >
                       <button
                         type="button"
                         aria-label="Captura anterior"
@@ -339,7 +356,10 @@ export function ProjectsSection() {
                   </div>
 
                   <div
-                    className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
+                    className={cn(
+                      'mt-3 grid-cols-2 gap-2 sm:grid-cols-4',
+                      activeImages.length > 1 ? 'grid' : 'hidden',
+                    )}
                     role="group"
                     aria-label={`Galería de capturas de ${selectedProject.name}`}
                   >

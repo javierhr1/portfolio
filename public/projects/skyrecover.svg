@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="240" viewBox="0 0 384 240" role="img" aria-labelledby="title desc">
+  <title id="title">SkyRecover: ruta alternativa ante un vuelo cancelado</title>
+  <desc id="desc">Ejemplo de vuelo directo cancelado entre Panamá y Miami. La ruta candidata conecta en Bogotá si hay tiempo de conexión y cupos suficientes en ambos vuelos.</desc>
+  <defs>
+    <radialGradient id="background" cx="51%" cy="41%" r="68%">
+      <stop stop-color="#223959"/>
+      <stop offset="1" stop-color="#111a2d"/>
+    </radialGradient>
+  </defs>
+
+  <path d="M0 0h384v240H0z" fill="url(#background)"/>
+  <path d="M24 43h336M24 197h336" stroke="#506284"/>
+  <text x="24" y="30" fill="#a9d8ff" font-family="monospace" font-size="16" font-weight="700">Ruta alternativa</text>
+  <text x="360" y="30" fill="#c3cde1" text-anchor="end" font-family="monospace" font-size="15">Ejemplo</text>
+
+  <g fill="none" stroke="#7896ba" opacity=".27">
+    <ellipse cx="192" cy="119" rx="149" ry="66"/>
+    <ellipse cx="192" cy="119" rx="89" ry="66"/>
+    <path d="M45 119h294M192 53v132M63 87h258M63 151h258"/>
+  </g>
+
+  <!-- La ruta continua pasa por Bogotá y la línea discontinua marca el vuelo cancelado. -->
+  <path d="M44 136h296" fill="none" stroke="#ff9f9f" stroke-width="2" stroke-dasharray="5 6"/>
+  <circle cx="192" cy="136" r="12" fill="#442c43"/>
+  <path d="m187 131 10 10m0-10-10 10" stroke="#ffb6b6" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M44 136Q109 78 192 78t148 58" fill="none" stroke="#9dd4ff" stroke-width="3"/>
+  <path d="m112 86 7 4-4 7m160-7 4 8-8 3" fill="none" stroke="#9dd4ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#162840" stroke="#9dd4ff" stroke-width="3">
+    <circle cx="44" cy="136" r="6"/>
+    <circle cx="192" cy="78" r="6"/>
+    <circle cx="340" cy="136" r="6"/>
+  </g>
+
+  <g fill="#bce1ff" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700">
+    <text x="44" y="165">PTY</text>
+    <text x="192" y="66">BOG</text>
+    <text x="340" y="165">MIA</text>
+  </g>
+  <text x="192" y="174" fill="#ffc1c1" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16">Directo cancelado</text>
+  <g fill="#c9ddf1" font-family="system-ui, sans-serif" font-size="16">
+    <text x="24" y="222">Conexión viable</text>
+    <text x="360" y="222" text-anchor="end">Cupos en ambos tramos</text>
+  </g>
+</svg>
