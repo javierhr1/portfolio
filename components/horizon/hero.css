@@ -25,9 +25,6 @@
   .hero {
     position: relative;
   }
-  #proyectos {
-    margin-top: 0;
-  }
 }
 
 #horizon-canvas {
@@ -321,7 +318,25 @@
   background: linear-gradient(transparent, var(--bg));
   pointer-events: none;
 }
+/* Portada no fija (movimiento reducido o sin JS): sin solape ni fundido. */
 @media (prefers-reduced-motion: reduce) {
+  #proyectos {
+    margin-top: 0;
+  }
+  #proyectos::before {
+    display: none;
+  }
+}
+:root:not([data-phase]) {
+  .hero-runway {
+    height: auto;
+  }
+  .hero {
+    position: relative;
+  }
+  #proyectos {
+    margin-top: 0;
+  }
   #proyectos::before {
     display: none;
   }
