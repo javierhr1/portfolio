@@ -646,6 +646,23 @@ button {
   height: 100%;
 }
 
+.diagram {
+  container-type: inline-size;
+}
+
+.led-diagram.led-compact {
+  display: none;
+}
+
+@container (max-width: 519px) {
+  .led-diagram.led-full {
+    display: none;
+  }
+  .led-diagram.led-compact {
+    display: block;
+  }
+}
+
 .led-diagram text {
   font-family: var(--font-code);
 }
