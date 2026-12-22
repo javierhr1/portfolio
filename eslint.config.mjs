@@ -18,7 +18,14 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ['.next/*', 'node_modules/*', 'public/*', 'dist/*'],
+    ignores: [
+      '.next/*',
+      'node_modules/*',
+      'public/*',
+      'dist/*',
+      // Motor gráfico copiado tal cual de la fuente.
+      'components/horizon/engine/*.js',
+    ],
   },
 ]
 
