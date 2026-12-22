@@ -313,7 +313,10 @@ export function initHorizon({
     if (destroyed) return;
     const rect = runway.getBoundingClientRect();
     const travel = Math.max(1, runway.offsetHeight - window.innerHeight);
-    scrollProgress = Math.min(1, Math.max(0, -rect.top / travel));
+    // Con movimiento reducido la portada no es fija: el agujero sale entero.
+    scrollProgress = reducedQuery.matches
+      ? 0
+      : Math.min(1, Math.max(0, -rect.top / travel));
     heroSection.style.setProperty('--hero-scroll', scrollProgress.toFixed(4));
     if (heroVisible) renderFrame();
   }
@@ -389,6 +392,7 @@ export function initHorizon({
       window.cancelAnimationFrame(rafId);
       rafId = 0;
     }
+    updateScroll();
     renderFrame();
     ensureLoop();
   };
