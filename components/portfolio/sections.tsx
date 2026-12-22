@@ -60,7 +60,7 @@ export function Sections({ lang }: { lang: Lang }) {
           {data.certifications.map((item) => (
             <Row
               key={item.name}
-              aside={item.status === 'in-progress' ? t.ongoing : null}
+              aside={item.status === 'in-progress' ? t.ongoing : t.completed}
             >
               <h4>{item.name}</h4>
             </Row>

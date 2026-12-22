@@ -1,6 +1,6 @@
 export const profile = {
   name: 'Javier Hernández',
-  role: 'Full-Stack Developer',
+  role: 'Desarrollador Full-Stack',
   tagline:
     'Desarrollo de aplicaciones web y móviles, portales corporativos e integración de APIs.',
   location: 'Panamá, Panamá',

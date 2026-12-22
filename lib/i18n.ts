@@ -210,6 +210,9 @@ function localize(lang: Lang) {
       return {
         ...project,
         ...text,
+        stack: project.stack.map((item) =>
+          item === 'Grafos temporales' ? 'Temporal graphs' : item,
+        ),
         images: project.images?.map((image, i) => ({
           ...image,
           alt: images[i][0],
@@ -240,9 +243,9 @@ export const content = { es: localize('es'), en: localize('en') }
 
 export const ui = {
   es: {
-    title: 'Javier Hernández | Desarrollador Full Stack en Panamá',
+    title: 'Javier Hernández | Desarrollador Full-Stack en Panamá',
     description:
-      'Aplicaciones web y móviles, portales corporativos e integración de APIs. Conoce los proyectos y la experiencia de Javier Hernández, desarrollador Full Stack en Panamá.',
+      'Aplicaciones web y móviles, portales corporativos e integración de APIs. Conoce los proyectos y la experiencia de Javier Hernández, desarrollador Full-Stack en Panamá.',
     skip: 'Saltar al contenido',
     home: 'Inicio',
     hero: 'Portada',
@@ -273,6 +276,7 @@ export const ui = {
     educationTitle: 'Formación',
     certificationsTitle: 'Certificaciones',
     ongoing: 'En curso',
+    completed: 'Completada',
     aboutTitle: 'Sobre mí',
     languages: 'Idiomas',
     skillsTitle: 'Habilidades',
@@ -290,9 +294,9 @@ export const ui = {
     next: 'Siguiente captura',
   },
   en: {
-    title: 'Javier Hernández | Full Stack Developer in Panama',
+    title: 'Javier Hernández | Full-Stack Developer in Panama',
     description:
-      'Web and mobile application development, corporate portals and API integration. Projects and experience of Javier Hernández, Full Stack developer in Panama.',
+      'Web and mobile application development, corporate portals and API integration. Projects and experience of Javier Hernández, Full-Stack developer in Panama.',
     skip: 'Skip to content',
     home: 'Home',
     hero: 'Cover',
@@ -323,6 +327,7 @@ export const ui = {
     educationTitle: 'Education',
     certificationsTitle: 'Certifications',
     ongoing: 'In progress',
+    completed: 'Completed',
     aboutTitle: 'About me',
     languages: 'Languages',
     skillsTitle: 'Skills',
