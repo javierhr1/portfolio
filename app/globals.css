@@ -316,8 +316,48 @@ button {
   }
 }
 
+.ctrl-btn.menu-btn {
+  display: none;
+}
+
+.menu-panel:popover-open {
+  position: fixed;
+  inset: 3.75rem 0.75rem auto auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.35rem 0;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.menu-panel a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+
+.menu-panel a:focus-visible {
+  outline-offset: -3px;
+}
+
 @media (max-width: 480px) {
-  .nav-links .nav-extra {
+  .nav-links {
+    display: none;
+  }
+  .ctrl-btn.menu-btn {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 481px) {
+  .menu-panel:popover-open {
     display: none;
   }
 }

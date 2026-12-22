@@ -28,6 +28,16 @@ export function TopBar({
   onTogglePause,
 }: Props) {
   const t = ui[lang]
+  const links = (
+    <>
+      <a href="#proyectos">{t.navProjects}</a>
+      <a href="#experiencia">{t.navExperience}</a>
+      <a href="/cv.pdf" target="_blank" rel="noopener">
+        {t.navCv}
+      </a>
+      <a href="#contacto">{t.navContact}</a>
+    </>
+  )
   return (
     <header className="topbar">
       <a
@@ -39,14 +49,7 @@ export function TopBar({
         <span className="brand-text">{profile.name}</span>
       </a>
       <nav className="nav-links" aria-label={t.mainNav}>
-        <a href="#proyectos">{t.navProjects}</a>
-        <a href="#experiencia" className="nav-extra">
-          {t.navExperience}
-        </a>
-        <a href="/cv.pdf" target="_blank" rel="noopener" className="nav-extra">
-          {t.navCv}
-        </a>
-        <a href="#contacto">{t.navContact}</a>
+        {links}
       </nav>
       <div className="nav-controls">
         <button
@@ -92,6 +95,38 @@ export function TopBar({
           </svg>
           <span className="pause-label">{paused ? t.play : t.pause}</span>
         </button>
+        <button
+          type="button"
+          className="ctrl-btn menu-btn"
+          aria-label={t.menu}
+          popoverTarget="menu"
+        >
+          <svg {...stroke}>
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        {/* Popover nativo: Escape, clic fuera y retorno del foco. */}
+        <nav
+          id="menu"
+          popover="auto"
+          className="menu-panel"
+          aria-label={t.mainNav}
+          onClick={(event) => {
+            if ((event.target as Element).closest('a'))
+              event.currentTarget.hidePopover()
+          }}
+          onBlur={(event) => {
+            const next = event.relatedTarget
+            if (next && !event.currentTarget.contains(next))
+              event.currentTarget.hidePopover()
+          }}
+          ref={(menu) => {
+            // Al abrir, el navegador enfoca el elemento con `autofocus`.
+            menu?.querySelector('a')?.setAttribute('autofocus', '')
+          }}
+        >
+          {links}
+        </nav>
       </div>
     </header>
   )
