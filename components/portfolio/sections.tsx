@@ -11,7 +11,7 @@ export function SectionHead({ title, lead }: { title: string; lead?: string }) {
   )
 }
 
-// La misma fila para sobre mí y habilidades.
+// Fila de Habilidades: categoría a un lado, contenido al otro.
 function Row({ aside, children }: { aside: ReactNode; children: ReactNode }) {
   return (
     <div className="row">
@@ -28,26 +28,6 @@ export function Sections({ lang }: { lang: Lang }) {
   return (
     <>
       <Experience lang={lang} />
-
-      <section id="sobre-mi" className="section">
-        <div className="section-inner">
-          <SectionHead title={t.aboutTitle} />
-          <Row aside={data.profile.location}>
-            {data.profile.bio.map((paragraph) => (
-              <p key={paragraph} className="row-text">
-                {paragraph}
-              </p>
-            ))}
-          </Row>
-          <Row aside={t.languages}>
-            <p className="row-text">
-              {data.profile.languages
-                .map((item) => `${item.name} · ${item.level}`)
-                .join(' / ')}
-            </p>
-          </Row>
-        </div>
-      </section>
 
       <section id="habilidades" className="section">
         <div className="section-inner">

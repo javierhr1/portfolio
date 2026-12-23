@@ -203,11 +203,11 @@ function localize(lang: Lang) {
       role: 'Full-Stack Developer',
       tagline:
         'Web and mobile application development, corporate portals and API integration.',
-      location: 'Panama City, Panama',
-      bio: [
-        "I'm Javier, a Full-Stack developer in Panama, trained in Software Development at the Universidad Tecnológica de Panamá.",
-        "I've worked on booking portals, multi-brand platforms and apps for fleet and order management. I like understanding the process behind each product and turning it into software that is easy to use and maintain.",
-      ],
+      about: {
+        lead: 'I build complete web and mobile products, from the database to the last animation.',
+        support:
+          'I work on booking portals, multi-brand platforms and internal apps that replace manual processes. Before I start coding, I like to understand the process behind them.',
+      },
       languages: [
         { name: 'Spanish', level: 'Native' },
         { name: 'English', level: 'Intermediate' },
@@ -297,6 +297,7 @@ export const ui = {
     ongoing: 'En curso',
     completed: 'Completada',
     aboutTitle: 'Sobre mí',
+    now: 'Ahora',
     languages: 'Idiomas',
     skillsTitle: 'Habilidades',
     contactTitle: 'Contacto',
@@ -351,6 +352,7 @@ export const ui = {
     ongoing: 'In progress',
     completed: 'Completed',
     aboutTitle: 'About me',
+    now: 'Now',
     languages: 'Languages',
     skillsTitle: 'Skills',
     contactTitle: 'Contact',

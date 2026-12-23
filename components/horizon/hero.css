@@ -293,8 +293,8 @@
   }
 }
 
-/* Sin línea divisoria en Proyectos: emerge directamente dentro de la oscuridad/papel */
-#proyectos {
+/* Sin línea divisoria en la primera sección: emerge directamente dentro de la oscuridad/papel */
+#sobre-mi {
   position: relative;
   z-index: 6;
   border-top: 0;
@@ -302,8 +302,8 @@
   padding-top: clamp(3.5rem, 7vw, 6.5rem);
 }
 
-/* La portada se funde con Proyectos en lugar de cortar los anillos. */
-#proyectos::before {
+/* La portada se funde con Sobre mí en lugar de cortar los anillos. */
+#sobre-mi::before {
   content: '';
   position: absolute;
   inset: auto 0 100%;
@@ -313,10 +313,10 @@
 }
 /* Portada no fija (movimiento reducido o sin JS): sin solape ni fundido. */
 @media (prefers-reduced-motion: reduce) {
-  #proyectos {
+  #sobre-mi {
     margin-top: 0;
   }
-  #proyectos::before {
+  #sobre-mi::before {
     display: none;
   }
 }
@@ -327,10 +327,10 @@
   .hero {
     position: relative;
   }
-  #proyectos {
+  #sobre-mi {
     margin-top: 0;
   }
-  #proyectos::before {
+  #sobre-mi::before {
     display: none;
   }
 }

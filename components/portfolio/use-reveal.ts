@@ -87,3 +87,56 @@ export function useReveal<T extends HTMLElement>() {
 
   return ref
 }
+
+const WORD_MS = 700
+const STEP_MS = 55
+
+// Las palabras de una frase se encienden en orden, una sola vez, al entrar en
+// pantalla. Sin JS, sin soporte o sin movimiento el texto ya está encendido:
+// solo se apaga mientras espera fuera de la vista.
+export function useLightUp<T extends HTMLElement>(paused: boolean) {
+  const ref = useRef<T>(null)
+  const done = useRef(false)
+
+  useEffect(() => {
+    const phrase = ref.current
+    if (!phrase || done.current) return
+    const finish = () => {
+      done.current = true
+      delete phrase.dataset.light
+    }
+    if (
+      paused ||
+      !('IntersectionObserver' in window) ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      // Ya a la vista (ancla, recarga a mitad de página): se queda encendida.
+      (!phrase.dataset.light &&
+        phrase.getBoundingClientRect().top < innerHeight)
+    ) {
+      finish()
+      return
+    }
+
+    let timer = 0
+    phrase.dataset.light = 'waiting'
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        observer.disconnect()
+        phrase.dataset.light = 'play'
+        const words = phrase.querySelectorAll('.about-word').length
+        timer = window.setTimeout(finish, WORD_MS + STEP_MS * words + 100)
+      },
+      // El margen superior cuenta como visto lo que un salto deja por encima.
+      { rootMargin: '100000px 0px -12% 0px' },
+    )
+    observer.observe(phrase)
+
+    return () => {
+      observer.disconnect()
+      clearTimeout(timer)
+    }
+  }, [paused])
+
+  return ref
+}

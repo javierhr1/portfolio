@@ -3,11 +3,11 @@ export const profile = {
   role: 'Desarrollador Full-Stack',
   tagline:
     'Desarrollo de aplicaciones web y móviles, portales corporativos e integración de APIs.',
-  location: 'Panamá, Panamá',
-  bio: [
-    'Soy Javier, desarrollador Full Stack en Panamá, con formación en Desarrollo de Software por la Universidad Tecnológica de Panamá.',
-    'He trabajado en portales de reservaciones, plataformas multimarcas y aplicaciones para la gestión de flota y pedidos. Me interesa entender el proceso detrás de cada producto y traducirlo en software que sea fácil de usar y mantener.',
-  ],
+  about: {
+    lead: 'Construyo productos web y móviles completos, de la base de datos a la última animación.',
+    support:
+      'Trabajo en portales de reservas, plataformas multimarca y apps internas que sustituyen procesos manuales. Antes de programar, me interesa entender el proceso que hay detrás.',
+  },
   languages: [
     { name: 'Español', level: 'Nativo' },
     { name: 'Inglés', level: 'Intermedio' },

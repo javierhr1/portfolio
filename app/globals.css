@@ -793,7 +793,7 @@ button {
   margin-bottom: 1.25rem;
 }
 
-/* ===== FILAS: sobre mí y habilidades ===== */
+/* ===== FILAS: habilidades ===== */
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -830,14 +830,98 @@ button {
   margin: 0;
 }
 
-.row-body .row-text {
-  max-width: 68ch;
+/* ===== SOBRE MÍ ===== */
+#sobre-mi {
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+  /* Al saltar aquí, ni el foco ni el título quedan bajo la barra. */
+  scroll-margin-top: 4.375rem;
+}
+
+#sobre-mi:focus-visible {
+  outline-offset: -4px;
+}
+
+.about-title {
+  margin: 0 0 1.1rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.about-lead {
+  max-width: 30ch;
+  margin: 0;
+  font-size: clamp(1.5rem, 3.4vw, 2.6rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.about-support {
+  max-width: 58ch;
+  margin: 1.25rem 0 0;
   line-height: 1.6;
   color: var(--ink-soft);
 }
 
-.row-body .row-text + .row-text {
-  margin-top: 0.75rem;
+.about-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem 2rem;
+  margin: clamp(2rem, 4vw, 2.75rem) 0 0;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 721px) {
+  .about-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.about-facts dt {
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.about-facts dd {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.about-facts strong {
+  display: block;
+  font-weight: 500;
+}
+
+.about-facts span {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-light='waiting'] .about-word {
+    color: color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  [data-light='play'] .about-word {
+    animation: word-light 700ms both;
+    animation-delay: calc(var(--i) * 55ms);
+  }
+}
+
+@keyframes word-light {
+  from {
+    color: color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  55% {
+    color: var(--accent-hot);
+  }
+  to {
+    color: var(--ink);
+  }
 }
 
 /* ===== EXPERIENCIA: línea de tiempo ===== */

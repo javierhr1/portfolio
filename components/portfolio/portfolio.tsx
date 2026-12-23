@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useHorizon } from '@/components/horizon/use-horizon'
 import { content, ui, type Lang } from '@/lib/i18n'
 import { LANG_COOKIE } from '@/lib/preferences'
+import { About } from './about'
 import { CaseDialog } from './case-dialog'
 import { Hero } from './hero'
 import { ProjectCard } from './project-card'
@@ -28,7 +29,7 @@ export function Portfolio({ initialLang }: { initialLang: Lang }) {
 
   return (
     <>
-      <a href="#proyectos" className="skip-link">
+      <a href="#sobre-mi" className="skip-link">
         {t.skip}
       </a>
       <TopBar
@@ -41,6 +42,7 @@ export function Portfolio({ initialLang }: { initialLang: Lang }) {
       />
       <main>
         <Hero lang={lang} horizon={horizon} />
+        <About lang={lang} paused={paused} />
         <section id="proyectos" className="section">
           <div className="section-inner">
             <SectionHead title={t.projectsTitle} />

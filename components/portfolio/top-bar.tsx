@@ -31,15 +31,15 @@ export function TopBar({
   const t = ui[lang]
   const barRef = useRef<HTMLElement>(null)
 
-  // Sólida desde que Proyectos llega bajo la barra hasta el final de la página.
+  // Sólida desde que Sobre mí llega bajo la barra hasta el final de la página.
   useEffect(() => {
     const bar = barRef.current
-    const content = document.getElementById('proyectos')
+    const content = document.getElementById('sobre-mi')
     if (!bar || !content) return
     const update = () =>
       bar.toggleAttribute(
         'data-solid',
-        content.getBoundingClientRect().top <= bar.offsetHeight + 8,
+        content.getBoundingClientRect().top <= bar.offsetHeight + 16,
       )
     update()
     window.addEventListener('scroll', update, { passive: true })
