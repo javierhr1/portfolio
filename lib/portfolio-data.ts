@@ -420,24 +420,20 @@ export const certifications: Certification[] = [
 
 export type Contact = {
   label: string
-  value: string
   href: string
 }
 
 export const contacts: Contact[] = [
   {
     label: 'Email',
-    value: 'javierh3r@gmail.com',
     href: 'mailto:javierh3r@gmail.com',
   },
   {
     label: 'GitHub',
-    value: 'github.com/javierhr1',
     href: 'https://github.com/javierhr1',
   },
   {
     label: 'LinkedIn',
-    value: 'linkedin.com/in/javierhr1',
     href: 'https://linkedin.com/in/javierhr1',
   },
 ]

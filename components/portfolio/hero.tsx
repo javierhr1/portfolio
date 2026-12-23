@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { useHorizon } from '@/components/horizon/use-horizon'
 import { content, ui, type Lang } from '@/lib/i18n'
 
-function PanamaClock() {
+export function PanamaClock() {
   const [time, setTime] = useState('--:--')
   useEffect(() => {
     const format = new Intl.DateTimeFormat('en-GB', {
