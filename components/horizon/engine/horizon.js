@@ -41,22 +41,29 @@ const TAU = Math.PI * 2;
 const fract = (v) => v - Math.floor(v);
 const hash = (v) => fract(Math.sin(v * 127.1 + 3.7) * 43758.5453);
 
-// Una primera luz pegada al borde y 21 más que entran desde fuera de la
+// Dos primeras luces opuestas junto al borde y 21 más que entran desde fuera de la
 // pantalla, cada una con su órbita final dentro del disco. Por luz: órbita,
 // lo que le falta por caer (radios del agujero), ángulo de la cabeza y encendido.
-const LIGHTS = 22;
+const LIGHTS = 23;
+const TWIN = LIGHTS - 1; // la opuesta a la primera, se apaga al cerrarse el anillo
 function writeTrails(out, { load, rest }, phase) {
-  for (let i = 0; i < LIGHTS; i++) {
-    const join = i === 0 ? 0 : 0.2 + 0.68 * (i / LIGHTS) ** 0.6;
-    const orbit = 1 + (i === 0 ? 0.022 : 0.006 + 0.62 * hash(i + 5) ** 2.2);
+  // Las dos primeras nacen algo más afuera, donde los anillos se separan.
+  const lead = 1.022 + 0.055 * (1 - smooth(0.2, 0.75, load));
+  for (let i = 0; i < TWIN; i++) {
+    const join = i === 0 ? 0 : 0.2 + 0.68 * (i / TWIN) ** 0.6;
+    const orbit = i === 0 ? 1.022 : 1.006 + 0.62 * hash(i + 5) ** 2.2;
     const far = i === 0
       ? 0
       : 1.9 * Math.exp(-Math.max(0, load - join) * (7 + 5 * hash(i))) * (1 - rest);
-    out[i * 4] = orbit;
+    out[i * 4] = i === 0 ? lead : orbit;
     out[i * 4 + 1] = far;
     out[i * 4 + 2] = (-TAU / 4 + i * 2.4 + phase * (orbit + far) ** -1.5) % TAU;
     out[i * 4 + 3] = i === 0 ? 1 : smooth(join, join + 0.05, load);
   }
+  out[TWIN * 4] = lead;
+  out[TWIN * 4 + 1] = 0;
+  out[TWIN * 4 + 2] = (out[2] + TAU / 2) % TAU;
+  out[TWIN * 4 + 3] = 1 - smooth(0.7, 1, load);
 }
 
 function compile(gl, type, src) {

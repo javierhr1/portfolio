@@ -10,7 +10,7 @@ out vec4 outColor;
 uniform vec2 u_res;
 uniform float u_dpr;
 uniform float u_spin;      // fase de giro de la retícula, acumulada en JS
-uniform vec4 u_trails[22];  // por luz: órbita final, lo que le falta por caer, ángulo de la cabeza, encendido
+uniform vec4 u_trails[23];  // por luz: órbita final, lo que le falta por caer, ángulo de la cabeza, encendido
 uniform float u_load;      // carga 0..1
 uniform float u_flash;
 uniform float u_rest;      // de las estelas a la portada 0..1
@@ -139,27 +139,35 @@ vec3 evalHalo(
 }
 
 // Las luces que caen, medidas en el centro de un segmento: cada uno se enciende
-// entero. r y band en radios del agujero, a en ángulo de pantalla.
-float fallingLight(float r, float a, float band) {
+// entero. r y band en radios del agujero, a en ángulo de pantalla. La primera
+// (0) y su gemela opuesta (22) arrancan finas: un solo carril de segmentos
+// (second marca el otro), cola corta, y se ensanchan al integrarse.
+float fallingLight(float r, float a, float band, float thin, float second) {
+  float lead = 1.0 - smoothstep(0.3, 0.7, u_load);
   float len = mix(1.0, TAU, pow(u_load, 2.6)) * 1.25;
   float light = 0.0;
-  for (int i = 0; i < 22; i++) {
+  for (int i = 0; i < 23; i++) {
     vec4 t = u_trails[i];
     float base = t.x;
     float far = t.y;
-    if (t.w <= 0.0 || r < base + 0.8 * far - 3.0 * band) continue;
+    bool pair = i == 0 || i == 22;
+    float own = pair ? mix(band, thin, lead) : band;
+    float span = pair ? len * mix(1.0, 0.68, lead) : len;
+    float gain = i == 0 ? 1.35 : i == 22 ? mix(1.0, 1.35, lead) : 1.0;
+    if (pair) gain *= 1.0 - lead * second;
+    if (t.w <= 0.0 || r < base + 0.8 * far - 3.0 * own) continue;
     float back = mod(t.z - a, TAU);
     for (int j = -1; j < 2; j++) {
       float b = back + float(j) * TAU;
       // La cabeza entra suave: a máxima velocidad avanza varios segmentos por fotograma.
-      if (b < -0.24 || b >= len) continue;
+      if (b < -0.24 || b >= span) continue;
       float open = far * exp(0.42 * b);
       float slope = 0.42 * open / r;
-      float wide = band * sqrt(1.0 + slope * slope);
+      float wide = own * sqrt(1.0 + slope * slope);
       float d = (r - base - open) / wide;
       if (abs(d) > 2.6) continue;
-      float q = 1.0 - max(b, 0.0) / len;
-      light += q * q * t.w * smoothstep(-0.24, 0.0, b) * exp(-d * d) * (i == 0 ? 1.35 : 1.0);
+      float q = 1.0 - max(b, 0.0) / span;
+      light += q * q * t.w * smoothstep(-0.24, 0.0, b) * exp(-d * d) * gain;
     }
   }
   return light * mix(0.8, 1.0, smoothstep(0.0, 0.5, u_load));
@@ -256,7 +264,7 @@ void main() {
       float q = seg.x / rH;
       float a = -seg.y;
       float out1 = max(q - 1.0, 0.0);
-      float x = fallingLight(q, a, max(0.62 * seg.z, 4.5 * dpr) / rH);
+      float x = fallingLight(q, a, max(0.62 * seg.z, 4.5 * dpr) / rH, 2.6 * dpr / rH, use2);
       // El anillo que se cierra y el destello, que sale del borde hacia fuera.
       x += smoothstep(0.72, 1.0, u_load) * exp(-out1 / 0.07) * (0.9 + 0.36 * cos(a - 2.6));
       x += u_flash * (1.5 * exp(-out1 / 0.45) + 0.2);
