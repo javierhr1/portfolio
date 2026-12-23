@@ -401,6 +401,11 @@ button {
   line-height: 1.02;
 }
 
+/* La primera fila respira bajo el título lo mismo que la primera tarjeta. */
+#experiencia .section-head + .row {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+
 .section-lead {
   margin: 0;
   font-size: 0.96rem;

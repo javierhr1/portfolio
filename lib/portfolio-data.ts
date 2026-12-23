@@ -43,6 +43,112 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    id: 'versal',
+    name: 'Versal',
+    category: 'Full-Stack y Diseño UI',
+    description:
+      'Plataforma para publicar historias y capítulos, guardar favoritos y apoyar a autores con donaciones.',
+    stack: [
+      'Next.js 16',
+      'Fastify',
+      'Prisma',
+      'PostgreSQL',
+      'Stripe',
+      'Tiptap',
+    ],
+    outcome: 'Publicación y apoyo a autores con Stripe.',
+    cover: '/projects/versal/story-detail.png',
+    images: [
+      {
+        src: '/projects/versal/story-detail.png',
+        width: 1440,
+        height: 900,
+        alt: 'Ficha de obra La memoria del faro en Versal con portada, sinopsis y lista de capítulos',
+        label: 'Ficha de obra',
+        caption:
+          'Ficha de historia publicada con sinopsis, capítulos, biblioteca y favoritos.',
+      },
+      {
+        src: '/projects/versal/chapter-reader.png',
+        width: 1440,
+        height: 900,
+        alt: 'Lector de capítulos de Versal en modo oscuro con ajustes de tamaño tipográfico y navegación lateral',
+        label: 'Lector',
+        caption:
+          'Interfaz de lectura inmersiva con controles tipográficos, modo suave y marcadores.',
+      },
+      {
+        src: '/projects/versal/author-studio.png',
+        width: 1440,
+        height: 900,
+        alt: 'Estudio de autor en Versal mostrando manuscritos publicados y acción para crear nueva historia',
+        label: 'Estudio',
+        caption:
+          'Escritorio privado de autor para crear, ordenar y publicar manuscritos.',
+      },
+      {
+        src: '/projects/versal/library.png',
+        width: 1440,
+        height: 900,
+        alt: 'Biblioteca personal en Versal con pestañas En lectura, Guardadas y Favoritas y barra de progreso',
+        label: 'Biblioteca',
+        caption:
+          'Biblioteca con progreso de lectura persistente, filtros y notas privadas.',
+      },
+    ],
+    challenge:
+      '¿Cómo reunir en una plataforma la escritura por capítulos, la lectura a lo largo del tiempo y el apoyo a los autores?',
+    solution:
+      'Integré Tiptap en un estudio privado para que cada autor pueda editar y organizar su manuscrito antes de publicar los capítulos. Guardé el progreso por capítulo para que el lector pueda retomar la historia e integré Stripe para comprar monedas que se pueden donar a los autores.',
+    result:
+      'Cada obra publicada tiene una ficha con sinopsis y capítulos. Desde el lector se puede ajustar la tipografía y guardar marcadores, y la biblioteca muestra el progreso de cada obra.',
+  },
+  {
+    id: 'quiet-move',
+    name: 'QUIET MOVE',
+    category: 'Frontend y 3D',
+    description:
+      'Exposición digital de ajedrez en 3D: seis piezas Staunton recorridas en cuatro actos.',
+    stack: ['React', 'TypeScript', 'Three.js', 'OGL', 'Motion', 'Vite'],
+    outcome: 'Sin backend: modelos, fuentes y scripts salen del mismo origen.',
+    cover: '/projects/quiet-move/cover.webp',
+    images: [
+      {
+        src: '/projects/quiet-move/cover.webp',
+        width: 1440,
+        height: 900,
+        alt: 'Portada de QUIET MOVE: un caballo cromado sobre una carta de cristal y el título en letras grandes',
+        label: 'Portada',
+        caption:
+          'Portada con la pieza tras una carta de cristal sobre un tablero.',
+      },
+      {
+        src: '/projects/quiet-move/knight.webp',
+        width: 1440,
+        height: 900,
+        alt: 'Retrato cromado del caballo con el rótulo KNIGHT',
+        label: 'Caballo',
+        caption:
+          'Retrato de pieza. Modelos: Chess Set de Riley Queen, Poly Haven (CC0).',
+      },
+      {
+        src: '/projects/quiet-move/bishop.webp',
+        width: 1440,
+        height: 900,
+        alt: 'Retrato cromado del alfil con el rótulo BISHOP',
+        label: 'Alfil',
+        caption:
+          'Retrato de pieza. Modelos: Chess Set de Riley Queen, Poly Haven (CC0).',
+      },
+    ],
+    challenge:
+      '¿Cómo presentar seis piezas de ajedrez como una exposición recorrible en el navegador?',
+    solution:
+      'Organicé el recorrido en cuatro actos anclados en una carta de cristal, con un máximo de tres contextos WebGL a la vez y alternativas para movimiento reducido o equipos sin WebGL2.',
+    result:
+      'La suite de Playwright recorre los cuatro actos a 375, 768, 1024 y 1440 px.',
+  },
+  {
     id: 'tempo',
     name: 'Tempo',
     category: 'Diseño UI/UX y Frontend',
@@ -105,67 +211,6 @@ export const projects: Project[] = [
       'En Chromium, los botones y las etiquetas registraron 0 px de desplazamiento al cambiar de acabado. El visor permite recorrer cinco diseños de página y respeta la preferencia de movimiento reducido.',
   },
   {
-    id: 'versal',
-    name: 'Versal',
-    category: 'Full-Stack y Diseño UI',
-    description:
-      'Plataforma para publicar historias y capítulos, guardar favoritos y apoyar a autores con donaciones.',
-    stack: [
-      'Next.js 16',
-      'Fastify',
-      'Prisma',
-      'PostgreSQL',
-      'Stripe',
-      'Tiptap',
-    ],
-    outcome: 'Publicación y apoyo a autores con Stripe.',
-    cover: '/projects/versal/story-detail.png',
-    images: [
-      {
-        src: '/projects/versal/story-detail.png',
-        width: 1440,
-        height: 900,
-        alt: 'Ficha de obra La memoria del faro en Versal con portada, sinopsis y lista de capítulos',
-        label: 'Ficha de obra',
-        caption:
-          'Ficha de historia publicada con sinopsis, capítulos, biblioteca y favoritos.',
-      },
-      {
-        src: '/projects/versal/chapter-reader.png',
-        width: 1440,
-        height: 900,
-        alt: 'Lector de capítulos de Versal en modo oscuro con ajustes de tamaño tipográfico y navegación lateral',
-        label: 'Lector',
-        caption:
-          'Interfaz de lectura inmersiva con controles tipográficos, modo suave y marcadores.',
-      },
-      {
-        src: '/projects/versal/author-studio.png',
-        width: 1440,
-        height: 900,
-        alt: 'Estudio de autor en Versal mostrando manuscritos publicados y acción para crear nueva historia',
-        label: 'Estudio',
-        caption:
-          'Escritorio privado de autor para crear, ordenar y publicar manuscritos.',
-      },
-      {
-        src: '/projects/versal/library.png',
-        width: 1440,
-        height: 900,
-        alt: 'Biblioteca personal en Versal con pestañas En lectura, Guardadas y Favoritas y barra de progreso',
-        label: 'Biblioteca',
-        caption:
-          'Biblioteca con progreso de lectura persistente, filtros y notas privadas.',
-      },
-    ],
-    challenge:
-      '¿Cómo reunir en una plataforma la escritura por capítulos, la lectura a lo largo del tiempo y el apoyo a los autores?',
-    solution:
-      'Integré Tiptap en un estudio privado para que cada autor pueda editar y organizar su manuscrito antes de publicar los capítulos. Guardé el progreso por capítulo para que el lector pueda retomar la historia e integré Stripe para comprar monedas que se pueden donar a los autores.',
-    result:
-      'Cada obra publicada tiene una ficha con sinopsis y capítulos. Desde el lector se puede ajustar la tipografía y guardar marcadores, y la biblioteca muestra el progreso de cada obra.',
-  },
-  {
     id: 'reservecore',
     name: 'ReserveCore',
     category: 'Backend',
@@ -212,51 +257,6 @@ export const projects: Project[] = [
       'Desarrollé en Java el sistema que identifica a los pasajeros afectados. En Python, modelé los vuelos como un grafo temporal para buscar rutas que respeten los tiempos de conexión.',
     result:
       'En las simulaciones, el motor descarta las conexiones que el grupo no alcanzaría y comprueba que haya plazas para todos en cada tramo.',
-  },
-  {
-    id: 'quiet-move',
-    name: 'QUIET MOVE',
-    category: 'Frontend y 3D',
-    description:
-      'Exposición digital de ajedrez en 3D: seis piezas Staunton recorridas en cuatro actos.',
-    stack: ['React', 'TypeScript', 'Three.js', 'OGL', 'Motion', 'Vite'],
-    outcome: 'Sin backend: modelos, fuentes y scripts salen del mismo origen.',
-    cover: '/projects/quiet-move/cover.webp',
-    images: [
-      {
-        src: '/projects/quiet-move/cover.webp',
-        width: 1440,
-        height: 900,
-        alt: 'Portada de QUIET MOVE: un caballo cromado sobre una carta de cristal y el título en letras grandes',
-        label: 'Portada',
-        caption:
-          'Portada con la pieza tras una carta de cristal sobre un tablero.',
-      },
-      {
-        src: '/projects/quiet-move/knight.webp',
-        width: 1440,
-        height: 900,
-        alt: 'Retrato cromado del caballo con el rótulo KNIGHT',
-        label: 'Caballo',
-        caption:
-          'Retrato de pieza. Modelos: Chess Set de Riley Queen, Poly Haven (CC0).',
-      },
-      {
-        src: '/projects/quiet-move/bishop.webp',
-        width: 1440,
-        height: 900,
-        alt: 'Retrato cromado del alfil con el rótulo BISHOP',
-        label: 'Alfil',
-        caption:
-          'Retrato de pieza. Modelos: Chess Set de Riley Queen, Poly Haven (CC0).',
-      },
-    ],
-    challenge:
-      '¿Cómo presentar seis piezas de ajedrez como una exposición recorrible en el navegador?',
-    solution:
-      'Organicé el recorrido en cuatro actos anclados en una carta de cristal, con un máximo de tres contextos WebGL a la vez y alternativas para movimiento reducido o equipos sin WebGL2.',
-    result:
-      'La suite de Playwright recorre los cuatro actos a 375, 768, 1024 y 1440 px.',
   },
 ]
 

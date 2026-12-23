@@ -43,7 +43,7 @@ export function Portfolio({ initialLang }: { initialLang: Lang }) {
         <Hero lang={lang} horizon={horizon} />
         <section id="proyectos" className="section">
           <div className="section-inner">
-            <SectionHead title={t.projectsTitle} lead={t.projectsLead} />
+            <SectionHead title={t.projectsTitle} />
             {data.projects.map((project, index) => (
               <ProjectCard
                 key={project.id}

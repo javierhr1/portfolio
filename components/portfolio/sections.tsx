@@ -28,7 +28,7 @@ export function Sections({ lang }: { lang: Lang }) {
     <>
       <section id="experiencia" className="section">
         <div className="section-inner">
-          <SectionHead title={t.experienceTitle} lead={data.profile.location} />
+          <SectionHead title={t.experienceTitle} />
           {data.experience.map((job) => (
             <Row
               key={job.company}
