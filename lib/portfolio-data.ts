@@ -39,6 +39,7 @@ export type Project = {
   solution: string
   result: string
   inProgress?: boolean
+  demoUrl?: string
 }
 
 export const projects: Project[] = [
@@ -106,6 +107,7 @@ export const projects: Project[] = [
   {
     id: 'quiet-move',
     name: 'QUIET MOVE',
+    demoUrl: 'https://chess-alpha-ivory.vercel.app',
     category: 'Frontend y 3D',
     description:
       'Exposición digital de ajedrez en 3D: seis piezas Staunton recorridas en cuatro actos.',
@@ -151,6 +153,7 @@ export const projects: Project[] = [
   {
     id: 'tempo',
     name: 'Tempo',
+    demoUrl: 'https://tempo-mauve-theta.vercel.app',
     category: 'Diseño UI/UX y Frontend',
     description:
       'Landing de producto para una agenda física de estudio con acabados intercambiables, tema claro/oscuro y visor de páginas impresas.',
