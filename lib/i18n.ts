@@ -190,6 +190,11 @@ function localize(lang: Lang) {
     ['Cloud concepts', 'Security', 'Networking', 'Compute', 'Databases'],
     ['Roles', 'Events', 'Artifacts'],
   ]
+  const skillsEn: Record<string, string> = {
+    'Orquestación de agentes': 'Agent orchestration',
+    'Servidores MCP (uso)': 'MCP servers (usage)',
+    'Revisión de código generado': 'AI-generated code review',
+  }
   const educationEn = [
     'B.S. in Software Development',
     'High School Diploma in Computer Technology',
@@ -232,7 +237,12 @@ function localize(lang: Lang) {
         {
           'Bases de Datos': 'Databases',
           Herramientas: 'Tools',
+          'IA y agentes': 'AI & agents',
         }[group.category] ?? group.category,
+      items: group.items.map((item) => ({
+        ...item,
+        name: skillsEn[item.name] ?? item.name,
+      })),
     })),
     experience: es.experience.map((job, i) => ({ ...job, ...jobsEn[i] })),
     education: es.education.map((item, i) => ({
