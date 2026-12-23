@@ -588,18 +588,33 @@ button {
 .contact-swap {
   display: grid;
 }
-.contact-swap span {
+.contact-swap > span {
   grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
 }
 .contact-swap [data-off] {
   visibility: hidden;
 }
 
 .contact-status {
-  min-height: 1.2em;
+  /* Alto fijo: ningún aviso, aunque ocupe dos líneas, mueve la página. */
+  height: 1.2em;
+  line-height: 1.2em;
   margin: -0.6rem 0 0;
   font-size: 0.72rem;
   color: var(--muted);
+}
+
+.contact-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .footer-meta {

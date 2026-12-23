@@ -128,13 +128,14 @@ export function Contact({ lang }: { lang: Lang }) {
               onClick={copy}
               {...lights}
             >
-              <Icon name={status === 'copied' ? 'check' : 'copy'} />
-              {/* Las dos etiquetas ocupan la misma celda: el ancho no cambia. */}
+              {/* Las dos variantes ocupan la misma celda: el ancho no cambia. */}
               <span className="contact-swap">
                 <span data-off={status === 'copied' || undefined}>
+                  <Icon name="copy" />
                   {t.copyEmail}
                 </span>
                 <span data-off={status !== 'copied' || undefined}>
+                  <Icon name="check" />
                   {t.copied}
                 </span>
               </span>
@@ -147,12 +148,12 @@ export function Contact({ lang }: { lang: Lang }) {
           {external('GitHub', 'github')}
           {external('LinkedIn', 'linkedin')}
         </div>
+        {/* El éxito ya se ve en el botón: aquí solo lo oye el lector de pantalla. */}
         <p className="contact-status mono" role="status">
-          {status === 'copied'
-            ? t.copied
-            : status === 'failed'
-              ? t.copyFailed
-              : ''}
+          {status === 'copied' && (
+            <span className="contact-sr">{t.copied}</span>
+          )}
+          {status === 'failed' && t.copyFailed}
         </p>
         <div className="footer-meta mono">
           <span>
