@@ -182,12 +182,15 @@ void main() {
   vec2 center = vec2(res.x * 0.5, res.y * 0.5);
   vec2 px = gl_FragCoord.xy - center;
 
+  // El cursor empuja los anillos sin plegarlos: el desplazamiento nace en cero
+  // bajo el puntero y su pendiente queda entre -0.1 y 0.22, así que el orden
+  // de los anillos nunca se invierte.
+  float ptrGlow = 0.0;
   if (u_ptrActive > 0.001 && u_rest > 0.2) {
-    vec2 ptrPx = u_pointer * (res * 0.5);
-    vec2 toPtr = px - ptrPx;
-    float ptrD = length(toPtr) / max(minDim, 1.0);
-    float pull = exp(-ptrD * ptrD * 7.2) * 18.0 * dpr * u_ptrActive * u_rest;
-    px -= normalize(toPtr + vec2(1e-4)) * pull;
+    vec2 toPtr = px - u_pointer * (res * 0.5);
+    float ptrD = length(toPtr) / max(minDim * 0.2, 1.0);
+    ptrGlow = exp(-ptrD * ptrD) * u_ptrActive * u_rest;
+    px -= toPtr * 0.22 * ptrGlow;
   }
 
   float baseRhDesktop = clamp(min(res.y * 0.295, res.x * 0.22), 175.0 * dpr, 266.0 * dpr);
@@ -247,7 +250,7 @@ void main() {
   float activeHash = mix(led.z, led2.z, use2);
 
   if (ledMask > 0.001 && r >= rH - 0.5 * dpr) {
-    float energy = activeInt * dopplerBoost * distFade;
+    float energy = activeInt * dopplerBoost * distFade * (1.0 + 0.45 * ptrGlow);
     energy += rippleBoost * 0.95;
     energy *= (1.0 - scrollEased * 0.52);
 
