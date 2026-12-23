@@ -17,6 +17,20 @@ export function ProjectCard({ project, index, lang, onOpen }: Props) {
 
   return (
     <article className="project-card" aria-labelledby={titleId}>
+      <header className="project-head">
+        <p className="project-meta mono">
+          <span className="project-idx">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span>{project.category}</span>
+          {project.inProgress && (
+            <span className="project-status">{t.inProgress}</span>
+          )}
+        </p>
+        <h3 id={titleId} className="project-name">
+          {project.name}
+        </h3>
+      </header>
       {/* El clic en la imagen es un atajo; el acceso por teclado es el botón. */}
       <figure
         ref={mediaRef}
@@ -32,18 +46,6 @@ export function ProjectCard({ project, index, lang, onOpen }: Props) {
         </svg>
       </figure>
       <div className="project-copy">
-        <p className="project-meta mono">
-          <span className="project-idx">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <span>{project.category}</span>
-          {project.inProgress && (
-            <span className="project-status">{t.inProgress}</span>
-          )}
-        </p>
-        <h3 id={titleId} className="project-name">
-          {project.name}
-        </h3>
         <p className="project-desc">{project.description}</p>
         <p className="project-outcome">{project.outcome}</p>
         <ul className="project-stack" aria-label={t.stack}>

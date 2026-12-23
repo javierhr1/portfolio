@@ -634,8 +634,6 @@ button {
 .project-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: center;
   padding-block: clamp(2.5rem, 5vw, 4rem);
   border-bottom: 1px solid var(--line);
 }
@@ -643,14 +641,25 @@ button {
 @media (min-width: 1024px) {
   .project-card {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    /* Las filas flexibles centran cabecera y cuerpo frente a la imagen. */
+    grid-template-rows: 1fr auto auto 1fr;
     column-gap: 2rem;
   }
-  .project-media {
-    grid-column: span 7;
+  .project-card .project-media {
+    grid-area: 1 / 1 / -1 / span 7;
+    align-self: center;
+    margin-bottom: 0;
+  }
+  .project-head,
+  .project-copy {
+    grid-column: 8 / span 5;
+    padding-left: clamp(0rem, 1.5vw, 1.25rem);
+  }
+  .project-head {
+    grid-row: 2;
   }
   .project-copy {
-    grid-column: span 5;
-    padding-left: clamp(0rem, 1.5vw, 1.25rem);
+    grid-row: 3;
   }
 }
 
@@ -658,7 +667,7 @@ button {
   position: relative;
   aspect-ratio: 16 / 10;
   width: 100%;
-  margin: 0;
+  margin: 0 0 1.5rem;
   overflow: hidden;
   background: var(--diag-bg);
   cursor: pointer;
