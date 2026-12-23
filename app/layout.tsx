@@ -1,60 +1,52 @@
-import type { Metadata, Viewport } from 'next'
-import { Geist, JetBrains_Mono } from 'next/font/google'
+import type { Metadata } from 'next'
+import { Geist, Geist_Mono } from 'next/font/google'
+import { ui } from '@/lib/i18n'
+import { bootScript } from '@/lib/preferences'
+import { getLang } from './lang'
 import './globals.css'
+import '@/components/horizon/hero.css'
 
-const geistSans = Geist({
+const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
+const geistMono = Geist_Mono({
   subsets: ['latin'],
-  variable: '--font-geist-sans',
+  variable: '--font-geist-mono',
 })
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
-})
-
-export const metadata: Metadata = {
-  title: 'Javier Hernández | Desarrollador Full Stack en Panamá',
-  description:
-    'Aplicaciones web y móviles, portales corporativos e integración de APIs. Conoce los proyectos y la experiencia de Javier Hernández, desarrollador Full Stack en Panamá.',
-  metadataBase: new URL('https://javierh3r.dev'),
-  openGraph: {
-    title: 'Javier Hernández — Full-Stack Developer',
-    description:
-      'Desarrollador Full Stack especializado en desarrollo web y móvil, APIs REST y arquitecturas escalables.',
-    url: 'https://javierh3r.dev',
-    siteName: 'Javier Hernández | Full Stack Developer',
-    locale: 'es_PA',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Javier Hernández — Full-Stack Developer',
-    description:
-      'Desarrollador Full Stack especializado en desarrollo web y móvil, APIs REST y arquitecturas escalables.',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  icons: { icon: '/icon.svg' },
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  const { title, description } = ui[lang]
+  return {
+    title,
+    description,
+    metadataBase: new URL('https://javierh3r.dev'),
+    alternates: { canonical: '/' },
+    openGraph: {
+      title,
+      description,
+      url: '/',
+      siteName: 'Javier Hernández',
+      locale: lang === 'es' ? 'es_PA' : 'en_US',
+      type: 'website',
+    },
+    twitter: { card: 'summary_large_image', title, description },
+    robots: { index: true, follow: true },
+  }
 }
 
-export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#1a1a2e',
-}
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
+    // El script de arranque añade data-theme y data-phase antes de hidratar.
     <html
-      lang="es"
-      className={`dark bg-background ${geistSans.variable} ${jetbrainsMono.variable}`}
+      lang={await getLang()}
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
     >
-      <body className="font-sans antialiased">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
+      <body>{children}</body>
     </html>
   )
 }

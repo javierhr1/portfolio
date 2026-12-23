@@ -1,8 +1,12 @@
 import { ImageResponse } from 'next/og'
-export const alt =
-  'Javier Hernández — Full Stack Developer · aplicaciones web, móviles y APIs'
+import { profile } from '@/lib/portfolio-data'
+
+export const alt = `${profile.name} — ${profile.role}`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
+
+const rings = [190, 222, 254, 286, 318, 356, 396, 440]
+
 export default function Image() {
   return new ImageResponse(
     <div
@@ -10,79 +14,46 @@ export default function Image() {
         width: '100%',
         height: '100%',
         display: 'flex',
-        padding: 55,
-        background: '#141522',
-        color: '#cdd6f4',
-        fontFamily: 'monospace',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: '#060608',
+        color: '#f4efe6',
       }}
     >
+      <svg
+        width="1200"
+        height="630"
+        viewBox="0 0 1200 630"
+        style={{ position: 'absolute', top: 0, left: 0 }}
+      >
+        {rings.map((r, i) => (
+          <circle
+            key={r}
+            cx="600"
+            cy="315"
+            r={r}
+            fill="none"
+            stroke="#f3aa58"
+            strokeWidth="5"
+            strokeDasharray={`${18 + i * 3} ${11 + i}`}
+            opacity={0.85 - i * 0.09}
+          />
+        ))}
+      </svg>
+      <div style={{ display: 'flex', fontSize: 58, letterSpacing: '-2px' }}>
+        {profile.name}
+      </div>
       <div
         style={{
-          width: '100%',
           display: 'flex',
-          flexDirection: 'column',
-          border: '2px solid #414357',
-          borderRadius: 20,
-          background: '#1e1e2e',
-          overflow: 'hidden',
+          marginTop: 18,
+          fontSize: 22,
+          letterSpacing: '4px',
+          color: '#cdc6bc',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '23px 30px',
-            borderBottom: '1px solid #414357',
-            background: '#252536',
-          }}
-        >
-          {['#f38ba8', '#f9e2af', '#36cbb6'].map((color) => (
-            <div
-              key={color}
-              style={{
-                width: 16,
-                height: 16,
-                borderRadius: 50,
-                background: color,
-              }}
-            />
-          ))}
-          <span style={{ marginLeft: 16, fontSize: 20, color: '#a6adc8' }}>
-            javierh3r@dev: ~/portfolio — zsh
-          </span>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            padding: '38px 44px',
-            gap: 23,
-          }}
-        >
-          <div style={{ display: 'flex', fontSize: 23, color: '#36cbb6' }}>
-            javierh3r@dev ~ $ whoami
-          </div>
-          <div style={{ display: 'flex', fontSize: 66, letterSpacing: '-2px' }}>
-            Javier Hernández
-          </div>
-          <div style={{ display: 'flex', fontSize: 30, color: '#89b4fa' }}>
-            Full-Stack Developer
-          </div>
-          <div style={{ display: 'flex', fontSize: 23, color: '#a6adc8' }}>
-            Aplicaciones web y móviles · APIs · Panamá
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              fontSize: 20,
-              color: '#f9e2af',
-              marginTop: 14,
-            }}
-          >
-            $ explorar proyectos_
-          </div>
-        </div>
+        {profile.role.toUpperCase()}
       </div>
     </div>,
     size,
