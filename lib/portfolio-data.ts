@@ -282,6 +282,7 @@ export const skills: SkillGroup[] = [
     category: 'Backend',
     items: [
       { name: 'Java', core: true },
+      { name: 'Spring Boot' },
       { name: 'Fastify', core: true },
       { name: 'Node.js' },
       { name: 'Kotlin' },
