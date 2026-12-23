@@ -1,5 +1,6 @@
 import { ui, type Lang } from '@/lib/i18n'
 import type { Project } from '@/lib/portfolio-data'
+import { Icon } from './icon'
 import { Cover } from './project-media'
 import { useReveal } from './use-reveal'
 
@@ -14,6 +15,16 @@ export function ProjectCard({ project, index, lang, onOpen }: Props) {
   const t = ui[lang]
   const mediaRef = useReveal<HTMLElement>()
   const titleId = `project-${project.id}`
+  const openCase = (
+    <button
+      type="button"
+      className="text-action"
+      aria-describedby={titleId}
+      onClick={() => onOpen(project.id)}
+    >
+      {t.openCase} <span aria-hidden="true">→</span>
+    </button>
+  )
 
   return (
     <article className="project-card" aria-labelledby={titleId}>
@@ -55,14 +66,22 @@ export function ProjectCard({ project, index, lang, onOpen }: Props) {
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          className="text-action"
-          aria-describedby={titleId}
-          onClick={() => onOpen(project.id)}
-        >
-          {t.openCase} <span aria-hidden="true">→</span>
-        </button>
+        {project.demoUrl ? (
+          <div className="project-actions">
+            {openCase}
+            <a
+              className="text-action"
+              href={project.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t.visitSiteLabel.replace('{name}', project.name)}
+            >
+              {t.visitSite} <Icon name="out" size={14} />
+            </a>
+          </div>
+        ) : (
+          openCase
+        )}
       </div>
     </article>
   )
