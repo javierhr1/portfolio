@@ -4,7 +4,6 @@ const LOAD_MS = 2800;
 const FLASH_MS = 300;
 const SETTLE_MS = 800;
 const TOTAL_INTRO_MS = LOAD_MS + FLASH_MS + SETTLE_MS;
-const REST_RATE = 0.4; // rad/s del giro en reposo
 const SKIP_MS = 350;
 const SESSION_KEY = 'horizonte-luces-intro-done';
 
@@ -15,11 +14,11 @@ const smooth = (a, b, v) => {
 };
 const mix = (a, b, t) => a + (b - a) * t;
 
-const REST = { load: 1, flash: 0, rest: 1, rate: REST_RATE, phase: 'idle', heroAlpha: 1, hintAlpha: 0 };
+const REST = { load: 1, flash: 0, rest: 1, trailRate: 0, phase: 'idle', heroAlpha: 1, hintAlpha: 0 };
 
 // Estado de la intro en el instante t: las luces caen en espiral cada vez más
-// rápido, el anillo se cierra, destella una vez y las mismas líneas se enrollan
-// y frenan hasta quedar como los hilos de la portada.
+// rápido, el anillo se cierra, destella una vez y los mismos segmentos LED pasan
+// del brillo de la espiral al de la portada.
 function introAt(t) {
   if (t >= TOTAL_INTRO_MS) return REST;
   const load = clamp01(t / LOAD_MS);
@@ -28,10 +27,9 @@ function introAt(t) {
     load,
     flash: since > 0 && since < FLASH_MS ? Math.sin((Math.PI * since) / FLASH_MS) : 0,
     rest: smooth(100, FLASH_MS + SETTLE_MS, since),
-    // Lento al principio, aceleración clara al final y frenada hasta el reposo.
-    rate: since < 0
-      ? 1.9 + 13.5 * load ** 3
-      : REST_RATE + 15 * Math.exp((-3.2 * since) / 1000) * (1 - smooth(700, FLASH_MS + SETTLE_MS, since)),
+    // Giro de las luces (no de la retícula): lento al principio, aceleración
+    // clara al final y frenada.
+    trailRate: since < 0 ? 1.9 + 13.5 * load ** 3 : 0.4 + 15 * Math.exp((-3.2 * since) / 1000),
     phase: since < 0 ? 'loading' : since < FLASH_MS ? 'flash' : 'collapsing',
     heroAlpha: smooth(0.35, 0.95, clamp01((since - FLASH_MS) / 700)),
     // El aviso ya no está cuando llega el destello.
@@ -50,7 +48,7 @@ const LIGHTS = 22;
 function writeTrails(out, { load, rest }, phase) {
   for (let i = 0; i < LIGHTS; i++) {
     const join = i === 0 ? 0 : 0.2 + 0.68 * (i / LIGHTS) ** 0.6;
-    const orbit = 1 + (i === 0 ? 0.006 : 0.006 + 0.62 * hash(i + 5) ** 2.2);
+    const orbit = 1 + (i === 0 ? 0.022 : 0.006 + 0.62 * hash(i + 5) ** 2.2);
     const far = i === 0
       ? 0
       : 1.9 * Math.exp(-Math.max(0, load - join) * (7 + 5 * hash(i))) * (1 - rest);
@@ -150,7 +148,7 @@ export function initHorizon({
   const loc = {
     res: gl.getUniformLocation(program, 'u_res'),
     dpr: gl.getUniformLocation(program, 'u_dpr'),
-    phase: gl.getUniformLocation(program, 'u_phase'),
+    spin: gl.getUniformLocation(program, 'u_spin'),
     trails: gl.getUniformLocation(program, 'u_trails'),
     load: gl.getUniformLocation(program, 'u_load'),
     flash: gl.getUniformLocation(program, 'u_flash'),
@@ -173,6 +171,7 @@ export function initHorizon({
   let rafId = 0;
   let lastTs = 0;
   let orbitTime = 0;
+  let trailPhase = 0;
   let scrollProgress = 0;
 
   let introActive = shouldRunIntro;
@@ -199,7 +198,8 @@ export function initHorizon({
   if (shouldRunIntro && freezeMs !== null) {
     for (let t = 0; t < introElapsed; t += 4) {
       const step = Math.min(4, introElapsed - t) / 1000;
-      orbitTime += introAt(t).rate * step;
+      orbitTime += step;
+      trailPhase += introAt(t).trailRate * step;
     }
   }
 
@@ -209,7 +209,7 @@ export function initHorizon({
     const w = Math.max(1, Math.round(rect.width));
     const h = Math.max(1, Math.round(rect.height || window.innerHeight));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    // Los hilos cuestan por píxel: en pantallas grandes y densas se dibujan a
+    // El sombreado cuesta por píxel: en pantallas grandes y densas se dibuja a
     // 1.5x, igual en la carga y en reposo, para no perder fotogramas.
     if (w * h * dpr * dpr > 3.5e6) dpr = Math.min(dpr, 1.5);
     width = Math.round(w * dpr);
@@ -228,7 +228,7 @@ export function initHorizon({
     // Salto: transición corta y continua desde lo que se ve hasta el reposo.
     const k = smooth(0, SKIP_MS, skip.elapsed);
     const state = { phase: 'collapsing', hintAlpha: 0 };
-    for (const key of ['load', 'flash', 'rest', 'rate', 'heroAlpha']) {
+    for (const key of ['load', 'flash', 'rest', 'trailRate', 'heroAlpha']) {
       state[key] = mix(skip.from[key], REST[key], k);
     }
     return state;
@@ -276,9 +276,11 @@ export function initHorizon({
     gl.bindVertexArray(vao);
     gl.uniform2f(loc.res, width, height);
     gl.uniform1f(loc.dpr, dpr);
-    gl.uniform1f(loc.phase, orbitTime);
-    writeTrails(trailData, state, orbitTime);
-    gl.uniform4fv(loc.trails, trailData);
+    gl.uniform1f(loc.spin, orbitTime);
+    if (state.rest < 1) {
+      writeTrails(trailData, state, trailPhase);
+      gl.uniform4fv(loc.trails, trailData);
+    }
     gl.uniform1f(loc.load, state.load);
     gl.uniform1f(loc.flash, state.flash);
     gl.uniform1f(loc.rest, state.rest);
@@ -308,14 +310,15 @@ export function initHorizon({
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
     lastTs = ts;
 
-    const { rate } = computeIntroValues();
+    const { trailRate } = computeIntroValues();
     if (introActive) {
       introElapsed += dt * 1000;
       if (skip) skip.elapsed += dt * 1000;
       if (skip ? skip.elapsed >= SKIP_MS : introElapsed >= TOTAL_INTRO_MS) finishIntro();
     }
     if (!paused && !reducedQuery.matches) {
-      orbitTime += dt * rate;
+      orbitTime += dt;
+      trailPhase += dt * trailRate;
     }
 
     ptrX += (ptrTargetX - ptrX) * Math.min(1, dt * 6.5);
@@ -368,6 +371,7 @@ export function initHorizon({
     if (destroyed) return;
     introActive = true;
     introElapsed = 0;
+    trailPhase = 0;
     skip = null;
     lastPhase = '';
     if (loaderEl) loaderEl.hidden = false;
