@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { ui, type Lang } from '@/lib/i18n'
 import { profile } from '@/lib/portfolio-data'
 import type { Theme } from '@/lib/preferences'
@@ -28,6 +29,27 @@ export function TopBar({
   onTogglePause,
 }: Props) {
   const t = ui[lang]
+  const barRef = useRef<HTMLElement>(null)
+
+  // Sólida desde que Proyectos llega bajo la barra hasta el final de la página.
+  useEffect(() => {
+    const bar = barRef.current
+    const content = document.getElementById('proyectos')
+    if (!bar || !content) return
+    const update = () =>
+      bar.toggleAttribute(
+        'data-solid',
+        content.getBoundingClientRect().top <= bar.offsetHeight + 8,
+      )
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
   const links = (
     <>
       <a href="#proyectos">{t.navProjects}</a>
@@ -39,7 +61,7 @@ export function TopBar({
     </>
   )
   return (
-    <header className="topbar">
+    <header className="topbar" ref={barRef}>
       <a
         href="#inicio"
         className="brand mono"

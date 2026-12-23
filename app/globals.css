@@ -184,6 +184,24 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
+/* Fuera de la portada la barra es opaca: si no, se lee el texto que pasa por
+   debajo. Se funde la opacidad y no el color, para que el cambio de tema no
+   arrastre un fondo a medias. */
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: -1;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.topbar[data-solid]::before {
+  opacity: 1;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
