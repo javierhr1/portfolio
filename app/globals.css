@@ -844,7 +844,6 @@ button {
 .timeline,
 .study-grid,
 .cert-grid,
-.years,
 .job-points {
   margin: 0;
   padding: 0;
@@ -1105,35 +1104,18 @@ button {
   padding-top: 0.5rem;
 }
 
-.years {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+/* Nivel y periodo en una línea; si no caben, el periodo baja entero. */
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
   align-self: stretch;
-  margin-top: auto;
-  padding-top: 0.9rem;
-  font-size: 0.68rem;
-  color: var(--muted);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
 }
 
-.years li {
-  min-height: 1.9rem;
-}
-
-.years li::before {
-  content: '';
-  display: block;
-  height: 6px;
-  margin-bottom: 0.4rem;
-  background: var(--line);
-}
-
-.years li[data-on]::before {
-  background: var(--accent);
-}
-
-.years li:last-child {
-  text-align: right;
+.panel-head p {
+  white-space: nowrap;
 }
 
 .cert-head {

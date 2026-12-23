@@ -1,22 +1,6 @@
 import { content, ui, type Lang } from '@/lib/i18n'
 import { SectionHead } from './sections'
 
-// La tira de Formación abarca las dos etapas.
-const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025]
-
-function YearStrip({ period }: { period: string }) {
-  const [from, to] = period.split('—').map(Number)
-  return (
-    <ol className="years mono" aria-hidden="true">
-      {YEARS.map((year) => (
-        <li key={year} data-on={year >= from && year <= to ? '' : undefined}>
-          {(year === from || year === to) && <span>{year}</span>}
-        </li>
-      ))}
-    </ol>
-  )
-}
-
 // Anillo de segmentos, como el agujero de la portada. Entero si está
 // completada; si no, tenue con una luz corta que lo recorre.
 function Seal({ done }: { done: boolean }) {
@@ -95,11 +79,12 @@ export function Experience({ lang }: { lang: Lang }) {
         <ul className="study-grid">
           {data.education.map((item) => (
             <li key={item.degree} className="panel">
-              <p className="panel-kicker mono">{item.level}</p>
+              <div className="panel-head">
+                <p className="panel-kicker mono">{item.level}</p>
+                <p className="panel-meta mono">{item.period}</p>
+              </div>
               <h4>{item.degree}</h4>
               <p className="panel-sub">{item.institution}</p>
-              <p className="panel-meta mono">{item.period}</p>
-              <YearStrip period={item.period} />
             </li>
           ))}
         </ul>
