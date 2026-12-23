@@ -920,15 +920,18 @@ button {
 
 @media (min-width: 721px) {
   .job {
-    grid-template-columns: minmax(150px, 236px) 18px minmax(0, 1fr);
+    grid-template-columns: 10.5rem 18px minmax(0, 1fr);
     grid-template-areas: 'when mark body';
     grid-template-rows: auto;
     column-gap: 1.75rem;
   }
+  /* Sin wrap: en columna, envolver encoge la línea a su texto y la fecha
+     deja de llegar al borde derecho. */
   .job-when {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: flex-end;
-    text-align: right;
+    white-space: nowrap;
   }
 }
 
