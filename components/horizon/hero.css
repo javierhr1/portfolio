@@ -78,7 +78,7 @@
     transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Durante el cargador el centro es del núcleo; el contenido sigue en el HTML */
+/* Durante el cargador el agujero queda vacío; el contenido sigue en el HTML */
 :root[data-phase='loading'] .hero-core,
 :root[data-phase='flash'] .hero-core {
   opacity: 0 !important;
