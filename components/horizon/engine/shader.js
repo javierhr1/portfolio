@@ -9,10 +9,12 @@ out vec4 outColor;
 
 uniform vec2 u_res;
 uniform float u_dpr;
-uniform float u_time;
-uniform float u_loader;
+uniform float u_spin;      // fase de giro acumulada en JS
+uniform float u_heat;      // carga 0..1
 uniform float u_flash;
-uniform float u_collapse;
+uniform float u_hole;      // agujero formado 0..1
+uniform float u_core;      // brillo del núcleo
+uniform float u_coreR;     // radio del núcleo, en radios del agujero
 uniform float u_scroll;
 uniform float u_light;
 uniform float u_isMobile;
@@ -21,6 +23,7 @@ uniform float u_ptrActive;
 uniform vec4 u_ripples[3];
 
 const float TAU = 6.28318530718;
+const float JOIN = 13.0;
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -77,19 +80,20 @@ vec3 evalHalo(
   float rH,
   float k,
   float dpr,
-  float time,
+  float spin,
   float shift,
-  float collapse,
-  out float outIdx,
-  out float outCw
+  bool open,
+  out float outIdx
 ) {
-  float u = ringCoord(r, rH, k) + shift;
-  float idx = floor(u);
+  // Trazado abierto (carga): por dentro del anillo JOIN el paso es fijo hasta el
+  // centro, así no hay un borde apretado que dibuje el círculo antes de tiempo.
+  float rJoin = ringRadius(JOIN, rH, k);
+  float sp = ringRadius(JOIN + 1.0, rH, k) - rJoin;
+  float idx = open ? JOIN + floor((r - rJoin) / sp) : floor(ringCoord(r, rH, k) + shift);
   outIdx = idx;
-  if (idx < 0.0) { outCw = 1.0; return vec3(0.0); }
 
-  float r0 = ringRadius(idx - shift, rH, k);
-  float r1 = ringRadius(idx + 1.0 - shift, rH, k);
+  float r0 = open ? rJoin + (idx - JOIN) * sp : ringRadius(idx - shift, rH, k);
+  float r1 = open ? r0 + sp : ringRadius(idx + 1.0 - shift, rH, k);
   float bandW = max(r1 - r0, 1.0);
   float rMid = 0.5 * (r0 + r1);
 
@@ -108,11 +112,11 @@ vec3 evalHalo(
   float radDist = abs(r - rMid) - thickness * 0.5;
   float aaR = max(0.68 * dpr, 0.8);
   float radMask = 1.0 - smoothstep(-aaR * 0.45, aaR * 0.72, radDist);
-  if (radMask <= 0.001) { outCw = 0.0; return vec3(0.0); }
+  if (radMask <= 0.001) return vec3(0.0);
 
-  float speed = (0.032 + 0.12 / (1.0 + idx * 0.34)) * mix(0.24, 1.0, collapse);
+  float speed = 0.032 + 0.12 / (1.0 + max(idx, 0.0) * 0.34);
   float phase = hash11(idx * 3.71 + 1.1) * TAU;
-  float rotAng = ang + time * speed + phase;
+  float rotAng = ang + spin * speed + phase;
 
   float targetPitch = mix(10.0, 22.0, clamp(idx / 24.0, 0.0, 1.0)) * dpr;
   float segCount = max(20.0, floor((TAU * rMid) / targetPitch));
@@ -135,7 +139,6 @@ vec3 evalHalo(
   float bank = 0.5 + 0.5 * sin(rotAng * floor(2.0 + hBand * 5.0) + phase * 1.3);
   intensity *= mix(0.48, 1.12, bank);
 
-  outCw = fract(0.25 - ang / TAU);
   return vec3(radMask * angMask, intensity, h);
 }
 
@@ -148,11 +151,11 @@ void main() {
   vec2 center = vec2(res.x * 0.5, res.y * 0.5);
   vec2 px = gl_FragCoord.xy - center;
 
-  if (u_ptrActive > 0.001 && u_collapse > 0.2) {
+  if (u_ptrActive > 0.001 && u_hole > 0.2) {
     vec2 ptrPx = u_pointer * (res * 0.5);
     vec2 toPtr = px - ptrPx;
     float ptrD = length(toPtr) / max(minDim, 1.0);
-    float pull = exp(-ptrD * ptrD * 7.2) * 18.0 * dpr * u_ptrActive * u_collapse;
+    float pull = exp(-ptrD * ptrD * 7.2) * 18.0 * dpr * u_ptrActive * u_hole;
     px -= normalize(toPtr + vec2(1e-4)) * pull;
   }
 
@@ -160,13 +163,10 @@ void main() {
   float baseRhMobile = clamp(min(res.x * 0.445, res.y * 0.232), 148.0 * dpr, 198.0 * dpr);
   float rHRest = mix(baseRhDesktop, baseRhMobile, u_isMobile);
 
-  float collapseEased = 1.0 - pow(1.0 - clamp(u_collapse, 0.0, 1.0), 3.1);
-  float loaderRh = rHRest * mix(1.06, 1.0, collapseEased);
-
   float scrollEased = pow(clamp(u_scroll, 0.0, 1.0), 1.48);
-  float rH = loaderRh * (1.0 + scrollEased * 4.2);
+  float rH = rHRest * (1.0 + scrollEased * 4.2);
 
-  float kBase = mix(36.0, 27.0, collapseEased) * dpr * (rHRest / (248.0 * dpr)) * mix(1.0, 1.65, scrollEased);
+  float kBase = 27.0 * dpr * (rHRest / (248.0 * dpr)) * mix(1.0, 1.65, scrollEased);
 
   float rippleBoost = 0.0;
   for (int i = 0; i < 3; i++) {
@@ -189,61 +189,70 @@ void main() {
   vec3 coreBg = mix(coreDark, bgLight, u_light);
   vec3 color = bg;
 
-  if (u_collapse > 0.01) {
+  if (u_hole > 0.001) {
     float gDist = max(r - rH, 0.0) / (rH * 0.58);
     float innerGlow = exp(-gDist * 2.8) * smoothstep(rH * 0.97, rH * 1.02, r);
-    float gStr = innerGlow * dopplerBoost * u_collapse * (1.0 - scrollEased * 0.78);
+    float gStr = innerGlow * dopplerBoost * u_hole * (1.0 - scrollEased * 0.78);
     vec3 gDark = mix(vec3(0.32, 0.14, 0.06), vec3(0.96, 0.56, 0.20), doppler * 0.5 + 0.5) * 0.12;
     vec3 gLight = mix(vec3(0.50, 0.54, 0.60), vec3(0.75, 0.52, 0.34), doppler * 0.5 + 0.5) * 0.06;
     color = mix(color + gDark * gStr, color - gLight * gStr, u_light);
   }
 
   // Anillos concéntricos 360° limpios y continuos también en la mitad inferior
-  float rIdx = 0.0, cwProg = 0.0;
-  vec3 led = evalHalo(r, ang, rH, kBase, dpr, u_time, 0.0, collapseEased, rIdx, cwProg);
+  float rIdx = 0.0;
+  vec3 led = evalHalo(r, ang, rH, kBase, dpr, u_spin, 0.0, false, rIdx);
 
-  float rIdx2 = 0.0, cwProg2 = 0.0;
-  vec3 led2 = evalHalo(r, ang, rH, kBase * 1.04, dpr, u_time * 0.68 + 9.2, 0.5, collapseEased, rIdx2, cwProg2);
-  led2.x *= (1.0 - smoothstep(11.0, 21.0, rIdx2)) * 0.84;
+  float rIdx2 = 0.0;
+  vec3 led2 = evalHalo(r, ang, rH, kBase * 1.04, dpr, u_spin * 0.68 + 9.2, 0.5, false, rIdx2);
+  led2.x *= (1.0 - smoothstep(11.0, 21.0, rIdx2)) * 0.84 * u_hole;
+
+  // Del trazado abierto de la carga al de reposo según se forma el agujero.
+  if (u_hole < 0.999) {
+    led.x *= mix(step(rH + (ringRadius(JOIN, rH, kBase) - rH), r), step(rH - 0.5 * dpr, r), u_hole);
+    if (r < ringRadius(JOIN, rH, kBase)) {
+      float oIdx = 0.0;
+      vec3 open = evalHalo(r, ang, rH, kBase, dpr, u_spin, 0.0, true, oIdx);
+      open.x *= 1.0 - u_hole;
+      led.x *= u_hole;
+      if (open.x > led.x) { led = open; rIdx = oIdx; }
+    }
+  }
 
   float rNorm = clamp(rIdx / 36.0, 0.0, 1.0);
-  float cornerDist = length(res * 0.52);
-  float maxLoadRings = max(24.0, ringCoord(cornerDist, rH, kBase) + 1.0);
-  float distFade = mix(1.0, mix(1.0, 0.28, smoothstep(0.18, 0.92, rNorm)), collapseEased);
+  float distFade = mix(1.0, 0.28, smoothstep(0.18, 0.92, rNorm));
 
-  float ringSeq = (clamp(rIdx, 0.0, maxLoadRings) + cwProg) / max(maxLoadRings, 1.0);
-  float delta = (u_loader * 1.02) - ringSeq;
-  float litAmt = 1.0, headGlow = 0.0, trailGlow = 0.0;
-  if (collapseEased < 0.999) {
-    float litStep = smoothstep(-0.014, 0.016, delta);
-    headGlow = exp(-pow((delta - 0.006) / 0.036, 2.0)) * step(-0.03, delta) * step(0.002, u_loader);
-    trailGlow = exp(-max(delta, 0.0) / 0.20) * litStep;
-    litAmt = mix(mix(0.075, 1.0, litStep), 1.0, collapseEased);
-  }
+  // El calor sale del núcleo: los anillos lejanos suben algo después, sin frente.
+  float far = clamp(r / length(res * 0.5), 0.0, 1.0);
+  float warm = pow(u_heat, 1.0 + 0.7 * far);
+  float gain = mix(0.15, 1.0, warm);
 
   float ledMask = max(led.x, led2.x);
   float use2 = step(led.x, led2.x) * step(0.001, led2.x);
   float activeInt = mix(led.y, led2.y, use2);
   float activeHash = mix(led.z, led2.z, use2);
 
-  if (ledMask > 0.001 && r >= rH - 0.5 * dpr) {
-    float energy = activeInt * litAmt * mix(1.0, dopplerBoost, collapseEased) * distFade;
-    energy += headGlow * (1.0 - collapseEased) * 1.45;
-    energy += trailGlow * (1.0 - collapseEased) * 0.36;
+  if (ledMask > 0.001 && (r >= rH - 0.5 * dpr || u_hole < 0.999)) {
+    float energy = activeInt * dopplerBoost * distFade * gain;
     energy += rippleBoost * 0.95;
     energy = mix(energy, max(energy, 0.96 + 0.56 * activeInt), u_flash);
     energy *= (1.0 - scrollEased * 0.52);
 
-    float heat = clamp(energy * 0.98 + (1.0 - rNorm) * 0.28 * collapseEased + headGlow * 0.55 + u_flash * 0.58, 0.0, 1.42);
-    vec3 sCol = segmentColor(heat, doppler * collapseEased, activeHash, u_light, mix(0.0, 0.075, collapseEased));
+    float heat = clamp(energy * 0.98 + (1.0 - rNorm) * 0.28 * u_hole + u_flash * 0.58, 0.0, 1.42);
+    vec3 sCol = segmentColor(heat, doppler, activeHash, u_light, 0.075);
+
+    // Durante la carga: de brasa a ámbar, y blanco cálido solo junto al núcleo.
+    float near = exp(-pow(r / (rH * 1.15), 2.0)) * warm * warm;
+    vec3 ramp = mix(vec3(0.78, 0.34, 0.10), vec3(1.00, 0.72, 0.34), smoothstep(0.08, 0.85, warm));
+    ramp = mix(ramp, vec3(1.00, 0.93, 0.78), near);
+    vec3 rampLight = mix(vec3(0.82, 0.44, 0.14), vec3(0.72, 0.29, 0.03), smoothstep(0.08, 0.85, warm));
+    rampLight = mix(rampLight, vec3(0.55, 0.16, 0.01), near);
+    sCol = mix(mix(ramp, rampLight, u_light), sCol, u_hole);
     sCol = mix(sCol, vec3(1.00, 0.96, 0.87), u_flash * 0.55 * (1.0 - u_light));
 
-    float darkA = clamp(ledMask * energy * 1.15, 0.0, 1.0);
-    float lightA = clamp(ledMask * mix(0.08, 0.94, clamp(energy * 1.02, 0.0, 1.0)), 0.0, 1.0);
-    if (collapseEased < 0.99 && litAmt < 0.2 && u_flash < 0.05) {
-      darkA = max(darkA, ledMask * 0.08);
-      lightA = max(lightA, ledMask * 0.11);
-    }
+    // La brasa inicial necesita un suelo para verse sobre el fondo.
+    float floorA = ledMask * gain * (1.0 - u_hole) * step(0.001, activeInt);
+    float darkA = max(clamp(ledMask * energy * 1.15, 0.0, 1.0), floorA * 1.1);
+    float lightA = max(clamp(ledMask * mix(0.08, 0.94, clamp(energy * 1.02, 0.0, 1.0)), 0.0, 1.0), floorA * 1.15);
 
     color = mix(color + sCol * darkA * (1.0 + u_flash * 0.42), mix(color, sCol, lightA), u_light);
   }
@@ -251,34 +260,33 @@ void main() {
   // Horizonte de sucesos circular limpio
   float hAA = max(0.85 * dpr, 0.95);
   float insideMask = 1.0 - smoothstep(rH - hAA, rH + hAA * 0.25, r);
-  color = mix(color, coreBg, insideMask);
+  color = mix(color, coreBg, insideMask * u_hole);
 
   // Arco de lente fino arriba y abajo, simétrico y sin cortes
-  if (collapseEased > 0.03) {
+  if (u_hole > 0.001) {
     float vMask = abs(px.y) / max(r, 1.0);
     float aR = rH + 4.8 * dpr;
     float aD = abs(r - aR) - 0.9 * dpr;
     float aRing = (1.0 - smoothstep(-0.4 * dpr, 0.85 * dpr, aD)) * smoothstep(0.22, 0.88, vMask);
-    float aSeg = 0.65 + 0.35 * step(0.22, fract(ang * 48.0 / TAU + u_time * 0.14));
-    float aA = aRing * aSeg * collapseEased * mix(0.64, 1.15, doppler * 0.5 + 0.5) * (1.0 - scrollEased * 0.55);
+    float aSeg = 0.65 + 0.35 * step(0.22, fract(ang * 48.0 / TAU + u_spin * 0.14));
+    float aA = aRing * aSeg * u_hole * mix(0.64, 1.15, doppler * 0.5 + 0.5) * (1.0 - scrollEased * 0.55);
     vec3 aCol = mix(vec3(1.00, 0.82, 0.52), vec3(0.06, 0.07, 0.09), u_light);
     color = mix(color + aCol * aA * 0.82, mix(color, aCol, clamp(aA, 0.0, 0.92)), u_light);
   }
 
   // Anillo de fotones completo 360°
-  float pW = mix(1.05, 1.48, collapseEased) * dpr;
+  float pW = 1.48 * dpr;
   float pD = abs(r - rH);
   float pCore = 1.0 - smoothstep(pW * 0.35, pW * 1.15, pD);
   float pCount = max(84.0, floor(TAU * rH / (6.0 * dpr)));
-  float pCell = fract((ang + u_time * 0.075) / TAU * pCount);
+  float pCell = fract((ang + u_spin * 0.075) / TAU * pCount);
   float pSeg = smoothstep(0.06, 0.20, pCell) * smoothstep(0.95, 0.80, pCell);
-  float pGlow = exp(-pD * pD / (12.0 * dpr * dpr)) * 0.26 * collapseEased;
+  float pGlow = exp(-pD * pD / (12.0 * dpr * dpr)) * 0.26;
 
-  float pCw = fract(0.25 - ang / TAU);
-  float pLoad = mix(smoothstep(pCw - 0.02, pCw + 0.006, u_loader), 1.0, collapseEased);
   float pInt = mix(0.70, 1.0, pSeg) * mix(0.66, 1.32, doppler * 0.5 + 0.5);
-  float pA = (pCore * pInt + pGlow * dopplerBoost) * mix(0.24 + 0.76 * pLoad, 1.0, collapseEased);
+  float pA = (pCore * pInt + pGlow * dopplerBoost) * u_hole;
   pA = clamp(pA + u_flash * pCore * 0.65 + rippleBoost * pCore * 0.65, 0.0, 1.0);
+  pA *= u_hole;
   pA *= (1.0 - scrollEased * 0.65);
 
   vec3 pDark = mix(vec3(0.50, 0.68, 0.72), vec3(1.0, 0.88, 0.62), smoothstep(-0.7, 0.25, doppler));
@@ -287,28 +295,43 @@ void main() {
 
   color = mix(
     color + pDark * pA * 0.94,
-    mix(color, pLight, clamp(pCore * pInt * mix(0.20 + 0.80 * pLoad, 1.0, collapseEased), 0.0, 0.95)),
+    mix(color, pLight, clamp(pCore * pInt * u_hole, 0.0, 0.95)),
     u_light
   );
 
-  // Destello único marfil cálido luminoso (sin gris pardo ni blanco puro)
+  // Núcleo 2D: arcos LED que se densifican hacia el centro, con un halo contenido.
+  if (u_core > 0.001) {
+    float coreR = max(u_coreR * rH, 1.0);
+    float q = r / coreR;
+    if (q < 1.25) {
+      float sp = 5.0 * dpr;
+      float ring = floor(r / sp);
+      float line = 1.0 - smoothstep(0.9 * dpr, 1.9 * dpr, abs(r - (ring + 0.5) * sp));
+      float count = max(6.0, floor(TAU * (ring + 0.5) * sp / (8.0 * dpr)));
+      float way = 0.6 + 0.9 * hash11(ring * 5.3 + 2.0);
+      float cell = (mod(ang + u_spin * 0.34 * way + hash11(ring + 0.5) * TAU, TAU) / TAU) * count;
+      float seg = smoothstep(0.08, 0.24, fract(cell)) * smoothstep(0.92, 0.76, fract(cell));
+      float density = mix(0.30, 0.96, u_core) * (1.0 - smoothstep(0.45, 1.05, q));
+      float alive = step(1.0 - density, hash12(vec2(floor(cell) + 3.0, ring * 7.1 + 1.0)));
+      float halo = exp(-q * q * 3.6) * (1.0 - smoothstep(0.9, 1.25, q));
+      float leds = line * seg * alive;
+      float a = clamp((leds * 1.25 + halo * 0.62) * u_core, 0.0, 1.0);
+      float centre = (1.0 - smoothstep(0.0, 0.8, q)) * u_core;
+      vec3 cDark = mix(vec3(0.90, 0.42, 0.12), vec3(1.00, 0.76, 0.40), smoothstep(0.1, 0.6, u_core));
+      cDark = mix(cDark, vec3(1.00, 0.95, 0.82), centre);
+      vec3 cLight = mix(vec3(0.86, 0.45, 0.10), vec3(0.74, 0.27, 0.0), centre);
+      color = mix(color + cDark * a, mix(color, cLight, a), u_light);
+    }
+  }
+
+  // Un solo destello cálido desde el centro, sin borde.
   if (u_flash > 0.001) {
-    float maxScreen = max(res.x, res.y) * 0.62;
-    float dRing = max(r - rH, 0.0) / maxScreen;
-    float ringSweep = exp(-dRing * 1.15) * 0.72 + 0.42;
-    float rimHalo = exp(-pow(max(r - rH, 0.0) / (110.0 * dpr), 2.0)) * smoothstep(rH - 12.0 * dpr, rH + 4.0 * dpr, r);
-    float outMask = mix(0.10, 1.0, smoothstep(rH - 14.0 * dpr, rH + 6.0 * dpr, r));
-
-    vec3 ivoryNear = vec3(1.00, 0.96, 0.86);
-    vec3 ivoryFar = vec3(1.00, 0.91, 0.74);
-    vec3 flashCol = mix(ivoryFar, ivoryNear, clamp(1.0 - dRing * 0.85, 0.0, 1.0));
-    // Curva limpia que evita el gris pardo al mezclar sobre negro sin llegar a blanco puro
+    float dC = r / (max(res.x, res.y) * 0.62);
+    float sweep = exp(-dC * 1.15) * 0.72 + 0.42;
+    vec3 flashCol = mix(vec3(1.00, 0.80, 0.50), vec3(1.00, 0.95, 0.83), clamp(1.0 - dC * 0.85, 0.0, 1.0));
     vec3 litWash = pow(flashCol, vec3(0.92)) * vec3(1.0, 0.95, 0.84);
-    float darkFlashAmt = clamp(u_flash * (ringSweep * outMask * 0.68 + rimHalo * 0.36), 0.0, 0.82);
-    color = mix(color, mix(color, litWash, darkFlashAmt), 1.0 - u_light);
-
-    vec3 lightFlashCol = vec3(0.99, 0.95, 0.86);
-    color = mix(color, mix(color, lightFlashCol, clamp(u_flash * ringSweep * outMask * 0.48, 0.0, 0.50)), u_light);
+    color = mix(color, mix(color, litWash, clamp(u_flash * sweep * 0.56, 0.0, 0.66)), 1.0 - u_light);
+    color = mix(color, mix(color, vec3(0.99, 0.95, 0.86), clamp(u_flash * sweep * 0.44, 0.0, 0.50)), u_light);
   }
 
   float vig = 1.0 - smoothstep(0.60, 1.22, length((gl_FragCoord.xy - res * 0.5) / (res * 0.66)));

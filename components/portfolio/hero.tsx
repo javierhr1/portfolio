@@ -50,17 +50,7 @@ export function Hero({
           className="loader-overlay"
           hidden
         >
-          <div className="loader-readout">
-            <span
-              ref={horizon.counterRef}
-              id="loader-counter"
-              className="loader-counter"
-              aria-hidden="true"
-            >
-              000
-            </span>
-            <span className="mono loader-skip">{t.skipLoader}</span>
-          </div>
+          <span className="mono loader-skip">{t.skipLoader}</span>
         </div>
         <div className="hero-core">
           <h1 className="hero-name">

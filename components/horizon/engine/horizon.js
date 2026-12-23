@@ -1,10 +1,44 @@
 import { VERT_SRC, FRAG_SRC } from './shader.js';
 
-const LOAD_MS = 1550;
+const LOAD_MS = 1900;
 const FLASH_MS = 260;
-const COLLAPSE_MS = 560;
+const COLLAPSE_MS = 600;
 const TOTAL_INTRO_MS = LOAD_MS + FLASH_MS + COLLAPSE_MS;
+const SKIP_MS = 350;
 const SESSION_KEY = 'horizonte-luces-intro-done';
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smooth = (a, b, v) => {
+  const x = clamp01((v - a) / (b - a));
+  return x * x * (3 - 2 * x);
+};
+const mix = (a, b, t) => a + (b - a) * t;
+
+const REST = { heat: 1, flash: 0, hole: 1, core: 0, coreR: 0, rate: 1, phase: 'idle', heroAlpha: 1, hintAlpha: 0 };
+
+// Estado de la intro en el instante t: un núcleo se enciende con los anillos
+// girando, destella una vez y se apaga hacia dentro dejando el agujero.
+function introAt(t) {
+  if (t >= TOTAL_INTRO_MS) return REST;
+  const p = clamp01(t / LOAD_MS);
+  const heat = mix(p, 0.5 - 0.5 * Math.cos(Math.PI * p), 0.6);
+  const since = t - LOAD_MS;
+  const flash = since < 0 ? 0 : since < 130 ? smooth(0, 130, since) : 1 - smooth(130, 420, since);
+  const cp = clamp01((since - FLASH_MS) / COLLAPSE_MS);
+  const out = smooth(0, 0.55, cp);
+  return {
+    heat,
+    flash,
+    hole: smooth(0, 0.6, cp),
+    core: mix(0.16, 1, heat) * (1 - out),
+    coreR: mix(0.07, 0.43, heat) * (1 - 0.9 * out),
+    // Multiplicador del giro de reposo: acelera con el calor y frena suave.
+    rate: since < FLASH_MS ? 0.8 + 8.2 * heat : 1 + 8 * (1 - cp) ** 3,
+    phase: since < 0 ? 'loading' : since < FLASH_MS ? 'flash' : 'collapsing',
+    heroAlpha: smooth(0.5, 0.95, cp),
+    hintAlpha: 1 - smooth(0, FLASH_MS * 0.8, since),
+  };
+}
 
 function compile(gl, type, src) {
   const sh = gl.createShader(type);
@@ -40,7 +74,6 @@ export function initHorizon({
   heroSection,
   runway: runwayOpt,
   loaderEl,
-  counterEl,
   onPhase,
   forceIntro: forceIntroOpt,
   freezeMs: freezeMsOpt,
@@ -74,7 +107,7 @@ export function initHorizon({
   if (!gl) {
     document.documentElement.dataset.webgl = 'off';
     if (loaderEl) loaderEl.hidden = true;
-    onPhase?.('idle', 1);
+    onPhase?.('idle');
     return {
       setPaused() {},
       setTheme() {},
@@ -96,10 +129,12 @@ export function initHorizon({
   const loc = {
     res: gl.getUniformLocation(program, 'u_res'),
     dpr: gl.getUniformLocation(program, 'u_dpr'),
-    time: gl.getUniformLocation(program, 'u_time'),
-    loader: gl.getUniformLocation(program, 'u_loader'),
+    spin: gl.getUniformLocation(program, 'u_spin'),
+    heat: gl.getUniformLocation(program, 'u_heat'),
     flash: gl.getUniformLocation(program, 'u_flash'),
-    collapse: gl.getUniformLocation(program, 'u_collapse'),
+    hole: gl.getUniformLocation(program, 'u_hole'),
+    core: gl.getUniformLocation(program, 'u_core'),
+    coreR: gl.getUniformLocation(program, 'u_coreR'),
     scroll: gl.getUniformLocation(program, 'u_scroll'),
     light: gl.getUniformLocation(program, 'u_light'),
     isMobile: gl.getUniformLocation(program, 'u_isMobile'),
@@ -119,11 +154,10 @@ export function initHorizon({
   let lastTs = 0;
   let orbitTime = 0;
   let scrollProgress = 0;
-  let assetTimer = 0;
 
   let introActive = shouldRunIntro;
   let introElapsed = freezeMs !== null ? Math.max(0, freezeMs) : 0;
-  let displayedLoader = freezeMs !== null ? Math.min(1, freezeMs / LOAD_MS) : 0;
+  let skip = null; // { from, elapsed } mientras se salta la intro
   let lastPhase = '';
 
   let ptrTargetX = 0, ptrTargetY = 0;
@@ -139,6 +173,13 @@ export function initHorizon({
   const frameDurations = [];
   const rippleData = new Float32Array(12);
   const runway = runwayOpt || heroSection.closest('.hero-runway') || heroSection;
+
+  // Un fotograma congelado lleva la misma fase de giro que en tiempo real.
+  if (shouldRunIntro && freezeMs !== null) {
+    for (let t = 0; t < introElapsed; t += 4) {
+      orbitTime += (introAt(t).rate * Math.min(4, introElapsed - t)) / 1000;
+    }
+  }
 
   function resize() {
     if (destroyed) return;
@@ -156,54 +197,27 @@ export function initHorizon({
     renderFrame();
   }
 
-  function trackAssets() {
-    if (document.fonts?.ready) {
-      document.fonts.ready.catch(() => {});
-    }
-    assetTimer = window.setTimeout(() => { assetTimer = 0; }, Math.max(0, LOAD_MS - 200));
-  }
-
   function computeIntroValues() {
-    if (!introActive) {
-      return { loader: 1, flash: 0, collapse: 1, phase: 'idle', heroAlpha: 1, counterAlpha: 0 };
+    if (!introActive) return REST;
+    if (!skip) return introAt(introElapsed);
+    // Salto: transición corta y continua desde lo que se ve hasta el reposo.
+    const k = smooth(0, SKIP_MS, skip.elapsed);
+    const state = { phase: 'collapsing', hintAlpha: 0 };
+    for (const key of ['heat', 'flash', 'hole', 'core', 'coreR', 'rate', 'heroAlpha']) {
+      state[key] = mix(skip.from[key], REST[key], k);
     }
-    const t = introElapsed;
-    if (t < LOAD_MS) {
-      const p = Math.min(1, t / LOAD_MS);
-      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      const target = Math.min(1, eased * 0.55 + p * 0.45);
-      displayedLoader = freezeMs !== null ? target : Math.min(1, Math.max(displayedLoader, target));
-      return { loader: displayedLoader, flash: 0, collapse: 0, phase: 'loading', heroAlpha: 0, counterAlpha: 1 };
-    }
-    if (t < LOAD_MS + FLASH_MS) {
-      const fp = (t - LOAD_MS) / FLASH_MS;
-      const flash = Math.sin(fp * Math.PI);
-      const cFade = Math.max(0, 1 - fp * 1.25);
-      return { loader: 1, flash, collapse: fp * 0.1, phase: 'flash', heroAlpha: 0, counterAlpha: cFade };
-    }
-    if (t < TOTAL_INTRO_MS) {
-      const cp = (t - LOAD_MS - FLASH_MS) / COLLAPSE_MS;
-      const hAlpha = Math.max(0, Math.min(1, (cp - 0.18) / 0.65));
-      return {
-        loader: 1,
-        flash: Math.max(0, (1 - cp / 0.35) * 0.16),
-        collapse: 0.1 + cp * 0.9,
-        phase: 'collapsing',
-        heroAlpha: hAlpha,
-        counterAlpha: 0,
-      };
-    }
-    return { loader: 1, flash: 0, collapse: 1, phase: 'idle', heroAlpha: 1, counterAlpha: 0 };
+    return state;
   }
 
   function finishIntro() {
     introActive = false;
+    skip = null;
     try { window.sessionStorage.setItem(sessionKey, '1'); } catch {}
     if (loaderEl) loaderEl.hidden = true;
     document.documentElement.dataset.phase = 'idle';
     document.documentElement.dataset.intro = 'done';
     heroSection.style.setProperty('--hero-intro-opacity', '1');
-    onPhase?.('idle', 1);
+    onPhase?.('idle');
   }
 
   function syncPhaseUI(state) {
@@ -212,20 +226,11 @@ export function initHorizon({
       document.documentElement.dataset.phase = state.phase;
       document.documentElement.dataset.intro = state.phase;
       if (loaderEl) loaderEl.hidden = state.phase === 'idle' || state.phase === 'collapsing';
-      onPhase?.(state.phase, state.collapse);
+      onPhase?.(state.phase);
     }
 
     heroSection.style.setProperty('--hero-intro-opacity', state.heroAlpha.toFixed(3));
-    if (!loaderEl || !counterEl) return;
-    if (state.phase === 'loading') {
-      counterEl.textContent = String(Math.min(100, Math.round(state.loader * 100))).padStart(3, '0');
-      loaderEl.style.setProperty('--counter-opacity', '1');
-    } else if (state.phase === 'flash') {
-      counterEl.textContent = '100';
-      loaderEl.style.setProperty('--counter-opacity', state.counterAlpha.toFixed(3));
-    } else {
-      loaderEl.style.setProperty('--counter-opacity', '0');
-    }
+    loaderEl?.style.setProperty('--hint-opacity', state.hintAlpha.toFixed(3));
   }
 
   function renderFrame() {
@@ -246,10 +251,12 @@ export function initHorizon({
     gl.bindVertexArray(vao);
     gl.uniform2f(loc.res, width, height);
     gl.uniform1f(loc.dpr, dpr);
-    gl.uniform1f(loc.time, orbitTime);
-    gl.uniform1f(loc.loader, state.loader);
+    gl.uniform1f(loc.spin, orbitTime);
+    gl.uniform1f(loc.heat, state.heat);
     gl.uniform1f(loc.flash, state.flash);
-    gl.uniform1f(loc.collapse, state.collapse);
+    gl.uniform1f(loc.hole, state.hole);
+    gl.uniform1f(loc.core, state.core);
+    gl.uniform1f(loc.coreR, state.coreR);
     gl.uniform1f(loc.scroll, scrollProgress);
     gl.uniform1f(loc.light, isLight);
     gl.uniform1f(loc.isMobile, isMobile);
@@ -276,11 +283,13 @@ export function initHorizon({
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
     lastTs = ts;
 
+    const rate = computeIntroValues().rate;
     if (introActive) {
       introElapsed += dt * 1000;
-      if (introElapsed >= TOTAL_INTRO_MS) finishIntro();
+      if (skip) skip.elapsed += dt * 1000;
+      if (skip ? skip.elapsed >= SKIP_MS : introElapsed >= TOTAL_INTRO_MS) finishIntro();
     }
-    if (!paused && !reducedQuery.matches) orbitTime += dt;
+    if (!paused && !reducedQuery.matches) orbitTime += dt * rate;
 
     ptrX += (ptrTargetX - ptrX) * Math.min(1, dt * 6.5);
     ptrY += (ptrTargetY - ptrY) * Math.min(1, dt * 6.5);
@@ -322,8 +331,8 @@ export function initHorizon({
   }
 
   function skipIntro() {
-    if (destroyed || !introActive || freezeMs !== null) return;
-    finishIntro();
+    if (destroyed || !introActive || skip || freezeMs !== null) return;
+    skip = { from: introAt(introElapsed), elapsed: 0 };
     renderFrame();
     ensureLoop();
   }
@@ -332,7 +341,7 @@ export function initHorizon({
     if (destroyed) return;
     introActive = true;
     introElapsed = 0;
-    displayedLoader = 0;
+    skip = null;
     lastPhase = '';
     if (loaderEl) loaderEl.hidden = false;
     ensureLoop();
@@ -425,9 +434,7 @@ export function initHorizon({
     document.documentElement.dataset.phase = 'idle';
     document.documentElement.dataset.intro = 'idle';
     heroSection.style.setProperty('--hero-intro-opacity', '1');
-    onPhase?.('idle', 1);
-  } else {
-    trackAssets();
+    onPhase?.('idle');
   }
 
   resize();
@@ -490,7 +497,6 @@ export function initHorizon({
       if (destroyed) return;
       destroyed = true;
       if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
-      if (assetTimer) { window.clearTimeout(assetTimer); assetTimer = 0; }
       io.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', updateScroll);

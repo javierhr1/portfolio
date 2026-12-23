@@ -20,7 +20,6 @@ export function useHorizon(paused: boolean) {
   const heroRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const loaderRef = useRef<HTMLDivElement>(null)
-  const counterRef = useRef<HTMLSpanElement>(null)
   const horizonRef = useRef<HorizonController | null>(null)
   const inkRef = useRef<ReturnType<typeof createInkController> | null>(null)
   const theme = useSyncExternalStore(
@@ -33,8 +32,7 @@ export function useHorizon(paused: boolean) {
     const heroSection = heroRef.current
     const canvas = canvasRef.current
     const loaderEl = loaderRef.current
-    const counterEl = counterRef.current
-    if (!heroSection || !canvas || !loaderEl || !counterEl) return
+    if (!heroSection || !canvas || !loaderEl) return
 
     const onPhase = (phase: string) => {
       root().dataset.phase = phase
@@ -44,7 +42,6 @@ export function useHorizon(paused: boolean) {
         canvas,
         heroSection,
         loaderEl,
-        counterEl,
         onPhase,
       })
     } catch (error) {
@@ -88,5 +85,5 @@ export function useHorizon(paused: boolean) {
     inkRef.current?.toggle(button)
   }, [])
 
-  return { heroRef, canvasRef, loaderRef, counterRef, theme, toggleTheme }
+  return { heroRef, canvasRef, loaderRef, theme, toggleTheme }
 }

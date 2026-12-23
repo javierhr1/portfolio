@@ -9,6 +9,5 @@ export function initHorizon(options: {
   canvas: HTMLCanvasElement
   heroSection: HTMLElement
   loaderEl: HTMLElement
-  counterEl: HTMLElement
   onPhase?(phase: string): void
 }): HorizonController
