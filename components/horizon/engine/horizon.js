@@ -36,7 +36,8 @@ function introAt(t) {
     rate: since < FLASH_MS ? 0.8 + 8.2 * heat : 1 + 8 * (1 - cp) ** 3,
     phase: since < 0 ? 'loading' : since < FLASH_MS ? 'flash' : 'collapsing',
     heroAlpha: smooth(0.5, 0.95, cp),
-    hintAlpha: 1 - smooth(0, FLASH_MS * 0.8, since),
+    // El aviso ya no está cuando llega el destello.
+    hintAlpha: 1 - smooth(-350, -20, since),
   };
 }
 

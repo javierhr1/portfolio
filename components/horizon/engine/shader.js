@@ -324,14 +324,22 @@ void main() {
     }
   }
 
-  // Un solo destello cálido desde el centro, sin borde.
+  // Un solo destello: luz que sale del núcleo, con caída continua y sin borde.
   if (u_flash > 0.001) {
-    float dC = r / (max(res.x, res.y) * 0.62);
-    float sweep = exp(-dC * 1.15) * 0.72 + 0.42;
-    vec3 flashCol = mix(vec3(1.00, 0.80, 0.50), vec3(1.00, 0.95, 0.83), clamp(1.0 - dC * 0.85, 0.0, 1.0));
-    vec3 litWash = pow(flashCol, vec3(0.92)) * vec3(1.0, 0.95, 0.84);
-    color = mix(color, mix(color, litWash, clamp(u_flash * sweep * 0.56, 0.0, 0.66)), 1.0 - u_light);
-    color = mix(color, mix(color, vec3(0.99, 0.95, 0.86), clamp(u_flash * sweep * 0.44, 0.0, 0.50)), u_light);
+    float d = r / length(res * 0.5);
+    float halo = exp(-pow(d / 0.42, 1.5));
+    float heart = exp(-pow(r / (rH * mix(0.55, 0.42, u_light)), 2.0));
+    if (u_light < 0.5) {
+      // Fusión en pantalla: solo suma luz y los segmentos conservan su máximo.
+      vec3 amber = vec3(1.00, 0.63, 0.27) * u_flash * (0.72 * halo + 0.05);
+      color = 1.0 - (1.0 - color) * (1.0 - amber);
+      color = mix(color, vec3(1.00, 0.96, 0.88), heart * u_flash);
+    } else {
+      color = mix(color, vec3(1.00, 0.70, 0.30), u_flash * (0.62 * halo + 0.04));
+      color = mix(color, vec3(0.90, 0.37, 0.00), heart * u_flash * 0.9);
+    }
+    // Tramado mínimo contra las bandas del degradado.
+    color += (hash12(gl_FragCoord.xy) - 0.5) / 255.0 * min(1.0, u_flash * 8.0);
   }
 
   float vig = 1.0 - smoothstep(0.60, 1.22, length((gl_FragCoord.xy - res * 0.5) / (res * 0.66)));

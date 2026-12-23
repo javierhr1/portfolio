@@ -251,6 +251,13 @@
   opacity: 0.5;
 }
 
+/* Sin recuadro mientras cambia la luz: sobre el destello se vería como un parche. */
+:root[data-phase='loading'] .corner-mark,
+:root[data-phase='flash'] .corner-mark,
+:root[data-phase='collapsing'] .corner-mark {
+  background: transparent;
+}
+
 /* Ajuste móvil 375x812: encuadre propio limpio */
 @media (max-width: 639px) {
   :root {
