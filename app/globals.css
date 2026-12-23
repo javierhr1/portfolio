@@ -570,14 +570,11 @@ button {
   display: flex;
   align-items: center;
   border-top: 1px solid var(--line);
-  transition:
-    color 160ms ease,
-    border-color 160ms ease;
+  transition: color 160ms ease;
 }
 .contact-row:hover,
 .contact-row:has(:focus-visible) {
   color: var(--accent);
-  border-top-color: var(--accent);
 }
 
 .contact-link {
