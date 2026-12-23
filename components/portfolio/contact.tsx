@@ -7,7 +7,6 @@ import {
   useSyncExternalStore,
   type FocusEvent,
   type PointerEvent,
-  type ReactNode,
 } from 'react'
 import { createArc } from '@/components/horizon/engine/arc'
 import { content, ui, type Lang } from '@/lib/i18n'
@@ -15,6 +14,9 @@ import { PanamaClock } from './hero'
 
 // Trazados de Bootstrap Icons (MIT): public/licenses/bootstrap-icons.txt
 const ICONS = {
+  mail: 'M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z',
+  file: 'M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z',
+  out: 'M14 2.5a.5.5 0 0 0-.5-.5h-6a.5.5 0 0 0 0 1h4.793L2.146 13.146a.5.5 0 0 0 .708.708L13 3.707V8.5a.5.5 0 0 0 1 0z',
   copy: 'M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z',
   check:
     'M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z',
@@ -26,11 +28,17 @@ const ICONS = {
     'M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z',
 }
 
-function Icon({ name }: { name: keyof typeof ICONS }) {
+function Icon({
+  name,
+  size = 18,
+}: {
+  name: keyof typeof ICONS
+  size?: number
+}) {
   return (
     <svg
-      width="18"
-      height="18"
+      width={size}
+      height={size}
       viewBox="0 0 16 16"
       fill="currentColor"
       aria-hidden="true"
@@ -58,7 +66,7 @@ export function Contact({ lang }: { lang: Lang }) {
   )
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const mailRef = useRef<HTMLAnchorElement>(null)
+  const mailRef = useRef<HTMLSpanElement>(null)
   const arcRef = useRef<ReturnType<typeof createArc> | null>(null)
   const timer = useRef<number>(undefined)
   const lit = useRef({ pointer: false, focus: false })
@@ -76,13 +84,14 @@ export function Contact({ lang }: { lang: Lang }) {
     lit.current[source] = on
     arcRef.current?.setActive(lit.current.pointer || lit.current.focus)
   }
+  // En la fila entera: el foco burbujea desde el enlace o el botón.
   const lights = {
     onPointerEnter: (event: PointerEvent) => {
       if (event.pointerType === 'mouse') light('pointer', true)
     },
     onPointerLeave: () => light('pointer', false),
     onFocus: (event: FocusEvent) =>
-      light('focus', event.currentTarget.matches(':focus-visible')),
+      light('focus', event.target.matches(':focus-visible')),
     onBlur: () => light('focus', false),
   }
 
@@ -99,62 +108,87 @@ export function Contact({ lang }: { lang: Lang }) {
     timer.current = window.setTimeout(() => setStatus('idle'), 2200)
   }
 
-  const external = (label: string, icon: 'github' | 'linkedin'): ReactNode => (
-    <a
-      className="btn btn-secondary"
-      href={href(label)}
-      target="_blank"
-      rel="noopener"
-      {...lights}
-    >
-      <Icon name={icon} />
-      {label}
-    </a>
+  const profileRow = (label: string, icon: 'github' | 'linkedin') => (
+    <li className="contact-row" {...lights}>
+      <a
+        className="contact-link"
+        href={href(label)}
+        target="_blank"
+        rel="noopener"
+      >
+        <Icon name={icon} size={20} />
+        <span className="contact-name">{label}</span>
+        <span className="contact-value">
+          {href(label).split('/').filter(Boolean).pop()}
+        </span>
+        <span className="contact-act">
+          <Icon name="out" />
+        </span>
+      </a>
+    </li>
   )
 
   return (
     <footer id="contacto" className="contact">
       <canvas ref={canvasRef} className="contact-arc" aria-hidden="true" />
       <div className="contact-body">
-        <h2 className="contact-title">{t.contactTitle}</h2>
-        <a ref={mailRef} className="contact-mail" href={mail} {...lights}>
-          {email}
-        </a>
-        <div className="contact-actions">
-          {hydrated && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={copy}
-              {...lights}
-            >
-              {/* Las dos variantes ocupan la misma celda: el ancho no cambia. */}
-              <span className="contact-swap">
-                <span data-off={status === 'copied' || undefined}>
-                  <Icon name="copy" />
-                  {t.copyEmail}
-                </span>
-                <span data-off={status !== 'copied' || undefined}>
-                  <Icon name="check" />
-                  {t.copied}
-                </span>
-              </span>
-            </button>
-          )}
-          <a className="btn btn-secondary" href="/cv.pdf" download {...lights}>
-            <Icon name="download" />
-            {t.downloadCv}
-          </a>
-          {external('GitHub', 'github')}
-          {external('LinkedIn', 'linkedin')}
+        <div className="contact-columns">
+          <div>
+            <h2 className="contact-title">{t.contactTitle}</h2>
+            <p className="contact-support">{t.contactSupport}</p>
+          </div>
+          <div className="contact-channels">
+            <ul className="contact-list">
+              <li className="contact-row" {...lights}>
+                <a className="contact-link" href={mail}>
+                  <Icon name="mail" size={20} />
+                  <span className="contact-name">{t.contactMail}</span>
+                  {/* Las dos variantes ocupan la misma celda: nada se mueve. */}
+                  <span className="contact-value contact-swap">
+                    <span
+                      ref={mailRef}
+                      data-off={status === 'copied' || undefined}
+                    >
+                      {email}
+                    </span>
+                    <span data-off={status !== 'copied' || undefined}>
+                      {t.copied}
+                    </span>
+                  </span>
+                </a>
+                {hydrated && (
+                  <button
+                    type="button"
+                    className="contact-act contact-copy"
+                    aria-label={t.copyEmail}
+                    onClick={copy}
+                  >
+                    <Icon name={status === 'copied' ? 'check' : 'copy'} />
+                  </button>
+                )}
+              </li>
+              {profileRow('GitHub', 'github')}
+              {profileRow('LinkedIn', 'linkedin')}
+              <li className="contact-row" {...lights}>
+                <a className="contact-link" href="/cv.pdf" download>
+                  <Icon name="file" size={20} />
+                  <span className="contact-name">CV</span>
+                  <span className="contact-value">{t.downloadCv}</span>
+                  <span className="contact-act">
+                    <Icon name="download" />
+                  </span>
+                </a>
+              </li>
+            </ul>
+            {/* El éxito ya se ve en la fila: aquí solo lo oye el lector de pantalla. */}
+            <p className="contact-status mono" role="status">
+              {status === 'copied' && (
+                <span className="contact-sr">{t.copied}</span>
+              )}
+              {status === 'failed' && t.copyFailed}
+            </p>
+          </div>
         </div>
-        {/* El éxito ya se ve en el botón: aquí solo lo oye el lector de pantalla. */}
-        <p className="contact-status mono" role="status">
-          {status === 'copied' && (
-            <span className="contact-sr">{t.copied}</span>
-          )}
-          {status === 'failed' && t.copyFailed}
-        </p>
         <div className="footer-meta mono">
           <span>
             © {new Date().getFullYear()} {profile.name}

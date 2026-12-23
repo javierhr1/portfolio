@@ -512,7 +512,6 @@ button {
   z-index: 5;
   background: var(--bg);
   padding: 0 clamp(1.1rem, 4vw, 3.25rem) 2rem;
-  text-align: center;
 }
 
 .contact-arc {
@@ -527,62 +526,103 @@ button {
 /* El contenido empieza bajo el borde del arco, también donde este cae. */
 .contact-body {
   position: relative;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding-top: calc(clamp(180px, 20.84vw, 300px) - 4px);
+}
+
+.contact-columns {
   display: grid;
-  justify-items: center;
-  gap: 1.35rem;
-  padding-top: clamp(188px, 16.5vw, 236px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.75rem clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
 }
 
 .contact-title {
   margin: 0;
-  max-width: 22ch;
-  font-size: clamp(1.15rem, 3.4vw, 2rem);
+  font-size: clamp(1.9rem, 4.2vw, 3.3rem);
   font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
   text-wrap: balance;
 }
 
-.contact-mail {
-  display: inline-flex;
+.contact-support {
+  margin: 1rem 0 0;
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.contact-channels {
+  position: relative;
+}
+
+.contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-row {
+  display: flex;
   align-items: center;
-  min-height: 44px;
-  font-size: clamp(1.45rem, 6.2vw, 3.6rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-  border-bottom: 1px solid var(--line-strong);
+  border-top: 1px solid var(--line);
   transition:
     color 160ms ease,
     border-color 160ms ease;
 }
-.contact-mail:hover {
+.contact-row:hover,
+.contact-row:has(:focus-visible) {
   color: var(--accent);
-  border-color: var(--accent);
+  border-top-color: var(--accent);
 }
 
-.contact-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-  width: 100%;
-  max-width: 24rem;
-  margin-top: 0.4rem;
+.contact-link {
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
-.contact-actions .btn {
-  gap: 0.55rem;
-  cursor: pointer;
-}
-.contact-actions svg {
+.contact-link > svg,
+.contact-act {
   flex: none;
 }
 
-@media (min-width: 760px) {
-  .contact-actions {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: 46rem;
-  }
+.contact-name {
+  flex: none;
+  width: 4.75rem;
+  font-weight: 500;
+}
+
+.contact-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.contact-row:hover .contact-value,
+.contact-row:has(:focus-visible) .contact-value {
+  color: inherit;
+}
+
+.contact-act {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.contact-copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
 .contact-swap {
@@ -590,22 +630,48 @@ button {
 }
 .contact-swap > span {
   grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
 }
 .contact-swap [data-off] {
   visibility: hidden;
 }
 
+/* Fuera del flujo: el aviso de fallo no empuja nada. */
 .contact-status {
-  /* Alto fijo: ningún aviso, aunque ocupe dos líneas, mueve la página. */
-  height: 1.2em;
-  line-height: 1.2em;
-  margin: -0.6rem 0 0;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
+  margin: 0;
   font-size: 0.72rem;
+  line-height: 1.3;
   color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .contact-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* En pantallas estrechas el nombre va encima del dato. */
+@media (max-width: 359px) {
+  .contact-link {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-content: center;
+    row-gap: 0.1rem;
+  }
+  .contact-link > svg,
+  .contact-link > .contact-act {
+    grid-row: span 2;
+  }
+  .contact-link > .contact-act {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  .contact-value {
+    grid-column: 2;
+  }
 }
 
 .contact-sr {
@@ -620,7 +686,7 @@ button {
 .footer-meta {
   width: 100%;
   max-width: 1220px;
-  margin-top: 2rem;
+  margin-top: 3rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
   display: flex;
@@ -635,6 +701,7 @@ button {
 @media (max-width: 759px) {
   .footer-meta {
     justify-content: center;
+    text-align: center;
   }
 }
 
