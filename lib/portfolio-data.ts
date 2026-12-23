@@ -317,6 +317,7 @@ export type Job = {
   location: string
   points: string[]
   stack: string[]
+  current?: boolean
 }
 
 export const experience: Job[] = [
@@ -324,6 +325,7 @@ export const experience: Job[] = [
     role: 'Programador',
     company: 'Servicios Turísticos Panameños',
     period: 'Ene 2026 — Actualidad',
+    current: true,
     location: 'Panamá',
     stack: [
       'Vue.js',
@@ -355,6 +357,7 @@ export const experience: Job[] = [
 ]
 
 export type Education = {
+  level: string
   degree: string
   institution: string
   period: string
@@ -363,11 +366,13 @@ export type Education = {
 
 export const education: Education[] = [
   {
+    level: 'Universitaria',
     degree: 'Licenciatura en Desarrollo de Software',
     institution: 'Universidad Tecnológica de Panamá',
     period: '2022 — 2025',
   },
   {
+    level: 'Educación media',
     degree: 'Bachiller en Tecnología Informática',
     institution: 'I.P.T. Jeptha B. Duncan',
     period: '2019 — 2021',
@@ -376,13 +381,39 @@ export const education: Education[] = [
 
 export type Certification = {
   name: string
-  status?: 'completed' | 'in-progress'
+  issuer: string
+  status: 'completed' | 'in-progress'
+  topics: string[]
+  // Opcionales: sin valor no se muestra nada.
+  date?: string
+  url?: string
 }
 
 export const certifications: Certification[] = [
-  { name: 'Oracle database SQL', status: 'in-progress' },
-  { name: 'AWS Cloud Foundations', status: 'completed' },
-  { name: 'Scrum Fundamentals Certified (SFC)', status: 'completed' },
+  {
+    name: 'Oracle database SQL',
+    issuer: 'Oracle',
+    status: 'in-progress',
+    topics: ['Consultas SQL', 'DML', 'DDL', 'Transacciones'],
+  },
+  {
+    name: 'AWS Cloud Foundations',
+    issuer: 'Amazon Web Services',
+    status: 'completed',
+    topics: [
+      'Conceptos de nube',
+      'Seguridad',
+      'Redes',
+      'Cómputo',
+      'Bases de datos',
+    ],
+  },
+  {
+    name: 'Scrum Fundamentals Certified (SFC)',
+    issuer: 'SCRUMstudy',
+    status: 'completed',
+    topics: ['Roles', 'Eventos', 'Artefactos'],
+  },
 ]
 
 export type Contact = {

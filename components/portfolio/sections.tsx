@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { content, ui, type Lang } from '@/lib/i18n'
+import { Experience } from './experience'
 
 export function SectionHead({ title, lead }: { title: string; lead?: string }) {
   return (
@@ -10,7 +11,7 @@ export function SectionHead({ title, lead }: { title: string; lead?: string }) {
   )
 }
 
-// La misma fila para experiencia, formación, sobre mí y habilidades.
+// La misma fila para sobre mí y habilidades.
 function Row({ aside, children }: { aside: ReactNode; children: ReactNode }) {
   return (
     <div className="row">
@@ -26,47 +27,7 @@ export function Sections({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <section id="experiencia" className="section">
-        <div className="section-inner">
-          <SectionHead title={t.experienceTitle} />
-          {data.experience.map((job) => (
-            <Row
-              key={job.company}
-              aside={
-                <>
-                  <span>{job.period}</span>
-                  <span>{job.location}</span>
-                </>
-              }
-            >
-              <h3>{job.role}</h3>
-              <p className="row-accent">{job.company}</p>
-              <ul className="row-points">
-                {job.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-              <p className="row-stack mono">{job.stack.join(' · ')}</p>
-            </Row>
-          ))}
-          <h3 className="row-heading mono">{t.educationTitle}</h3>
-          {data.education.map((item) => (
-            <Row key={item.degree} aside={item.period}>
-              <h4>{item.degree}</h4>
-              <p className="row-note">{item.institution}</p>
-            </Row>
-          ))}
-          <h3 className="row-heading mono">{t.certificationsTitle}</h3>
-          {data.certifications.map((item) => (
-            <Row
-              key={item.name}
-              aside={item.status === 'in-progress' ? t.ongoing : t.completed}
-            >
-              <h4>{item.name}</h4>
-            </Row>
-          ))}
-        </div>
-      </section>
+      <Experience lang={lang} />
 
       <section id="sobre-mi" className="section">
         <div className="section-inner">

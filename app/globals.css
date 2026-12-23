@@ -419,11 +419,6 @@ button {
   line-height: 1.02;
 }
 
-/* La primera fila respira bajo el título lo mismo que la primera tarjeta. */
-#experiencia .section-head + .row {
-  padding-top: clamp(2.5rem, 5vw, 4rem);
-}
-
 .section-lead {
   margin: 0;
   font-size: 0.96rem;
@@ -798,7 +793,7 @@ button {
   margin-bottom: 1.25rem;
 }
 
-/* ===== FILAS: experiencia, formación, sobre mí y habilidades ===== */
+/* ===== FILAS: sobre mí y habilidades ===== */
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -835,23 +830,79 @@ button {
   margin: 0;
 }
 
-.row-body h3 {
+.row-body .row-text {
+  max-width: 68ch;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.row-body .row-text + .row-text {
+  margin-top: 0.75rem;
+}
+
+/* ===== EXPERIENCIA: línea de tiempo ===== */
+.timeline,
+.study-grid,
+.cert-grid,
+.years,
+.job-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-areas:
+    'mark when'
+    'mark body';
+  grid-template-rows: auto 1fr;
+  column-gap: 1.1rem;
+}
+
+.job :is(h4, p) {
+  margin: 0;
+}
+
+.job-when {
+  grid-area: when;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.25rem 0.9rem;
+  padding-block: 0.3rem 0.8rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.job-when strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.job-body {
+  grid-area: body;
+  padding-bottom: clamp(2.75rem, 5vw, 4rem);
+}
+
+.job-body h4 {
   font-size: 1.35rem;
   font-weight: 500;
   letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
-.row-body h4 {
-  font-size: 1rem;
-  font-weight: 500;
-}
-
-.row-body .row-accent {
+.job .job-company {
   margin: 0.25rem 0 1rem;
   color: var(--accent);
 }
 
-.row-body .row-points {
+.job-points {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -863,30 +914,271 @@ button {
   color: var(--ink-soft);
 }
 
-.row-body .row-stack,
-.row-body .row-note {
-  font-size: 0.8rem;
-  color: var(--muted);
+.job-body .project-stack {
+  margin: 0;
 }
 
-.row-body .row-text {
-  max-width: 68ch;
-  line-height: 1.6;
-  color: var(--ink-soft);
+@media (min-width: 721px) {
+  .job {
+    grid-template-columns: minmax(150px, 236px) 18px minmax(0, 1fr);
+    grid-template-areas: 'when mark body';
+    grid-template-rows: auto;
+    column-gap: 1.75rem;
+  }
+  .job-when {
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
 }
 
-.row-body .row-text + .row-text {
-  margin-top: 0.75rem;
+.job-mark {
+  grid-area: mark;
+  position: relative;
 }
 
+/* Segmentos LED: encendidos por defecto; el scroll solo los anima si el
+   navegador sabe y no se pide menos movimiento. */
+.job-rail,
+.job-lit {
+  position: absolute;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--segment) 0 10px,
+    transparent 10px 16px
+  );
+}
+
+.job-rail {
+  --segment: var(--line-strong);
+  inset: 0 auto 0 7px;
+  width: 4px;
+}
+
+.job-lit {
+  --segment: var(--accent);
+  inset: 0;
+}
+
+.job:first-child .job-rail {
+  top: 14px;
+}
+
+/* Tras el último hito la línea se apaga. */
+.job:last-child .job-rail {
+  mask-image: linear-gradient(180deg, #000 35%, transparent 95%);
+}
+
+.job-node {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.job[data-current] .job-node {
+  background: radial-gradient(
+    circle,
+    var(--accent-hot) 0 4px,
+    var(--bg) 4.6px
+  );
+}
+
+@supports (animation-timeline: view()) and
+  (animation-range: entry-crossing) {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .job-lit,
+    .job-node {
+      animation: led-fill linear both;
+      /* La línea de lectura queda al 65 % de la ventana. */
+      animation-timeline: view(block 0 35%);
+      animation-range: entry-crossing;
+    }
+    .job-node {
+      animation-name: node-on;
+    }
+    .job[data-current] .job-node {
+      animation-name: beacon-on;
+    }
+  }
+}
+
+@keyframes led-fill {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes node-on {
+  from {
+    border-color: var(--line-strong);
+  }
+}
+
+@keyframes beacon-on {
+  from {
+    border-color: var(--line-strong);
+    background: radial-gradient(
+      circle,
+      var(--line-strong) 0 4px,
+      var(--bg) 4.6px
+    );
+  }
+}
+
+/* ===== FORMACIÓN Y CERTIFICACIONES ===== */
 .row-heading {
-  margin: 2.75rem 0 0;
+  margin: clamp(2rem, 4vw, 3.25rem) 0 1.5rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--line-strong);
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.study-grid,
+.cert-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 721px) {
+  .study-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cert-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: clamp(1.1rem, 2vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.panel :is(h4, p, .project-stack) {
+  margin: 0;
+}
+
+.panel h4 {
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.panel-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.panel-sub {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.panel-meta {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.panel .project-stack {
+  padding-top: 0.5rem;
+}
+
+.years {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.years li {
+  min-height: 1.9rem;
+}
+
+.years li::before {
+  content: '';
+  display: block;
+  height: 6px;
+  margin-bottom: 0.4rem;
+  background: var(--line);
+}
+
+.years li[data-on]::before {
+  background: var(--accent);
+}
+
+.years li:last-child {
+  text-align: right;
+}
+
+.cert-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.seal {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  fill: none;
+  stroke-width: 4;
+}
+
+.seal-ring {
+  stroke: var(--line-strong);
+}
+
+.seal[data-done] .seal-ring,
+.seal-light {
+  stroke: var(--accent);
+}
+
+.seal-light {
+  transform-origin: 22px 22px;
+}
+
+.seal-light circle + circle {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seal-light {
+    animation: seal-turn 4.8s steps(12) infinite;
+  }
+}
+
+:root[data-paused] .seal-light {
+  animation-play-state: paused;
+}
+
+@keyframes seal-turn {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .footer-meta a {

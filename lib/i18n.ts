@@ -185,6 +185,11 @@ function localize(lang: Lang) {
       contacts: es.contacts,
     }
   }
+  const topicsEn = [
+    ['SQL queries', 'DML', 'DDL', 'Transactions'],
+    ['Cloud concepts', 'Security', 'Networking', 'Compute', 'Databases'],
+    ['Roles', 'Events', 'Artifacts'],
+  ]
   const educationEn = [
     'B.S. in Software Development',
     'High School Diploma in Computer Technology',
@@ -232,9 +237,13 @@ function localize(lang: Lang) {
     experience: es.experience.map((job, i) => ({ ...job, ...jobsEn[i] })),
     education: es.education.map((item, i) => ({
       ...item,
+      level: ['University', 'High school'][i],
       degree: educationEn[i],
     })),
-    certifications: es.certifications,
+    certifications: es.certifications.map((item, i) => ({
+      ...item,
+      topics: topicsEn[i],
+    })),
     contacts: es.contacts,
   }
 }
@@ -273,6 +282,9 @@ export const ui = {
     inProgress: 'En desarrollo',
     stack: 'Tecnologías',
     experienceTitle: 'Experiencia',
+    workTitle: 'Trayectoria laboral',
+    topics: 'Temas',
+    credential: 'Ver credencial',
     educationTitle: 'Formación',
     certificationsTitle: 'Certificaciones',
     ongoing: 'En curso',
@@ -324,6 +336,9 @@ export const ui = {
     inProgress: 'In progress',
     stack: 'Stack',
     experienceTitle: 'Experience',
+    workTitle: 'Work history',
+    topics: 'Topics',
+    credential: 'View credential',
     educationTitle: 'Education',
     certificationsTitle: 'Certifications',
     ongoing: 'In progress',
