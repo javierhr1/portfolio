@@ -306,16 +306,7 @@ export const skills: SkillGroup[] = [
       { name: 'Stripe' },
       { name: 'Figma' },
       { name: 'CI/CD', core: true },
-    ],
-  },
-  {
-    category: 'IA y agentes',
-    items: [
       { name: 'Orquestación de agentes' },
-      { name: 'Claude Code' },
-      { name: 'Codex' },
-      { name: 'Servidores MCP (uso)' },
-      { name: 'Revisión de código generado' },
     ],
   },
 ]
